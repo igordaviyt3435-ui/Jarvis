@@ -1,0 +1,72 @@
+/* J.A.R.V.I.S. SPOTIFY INTEGRATION: Web API oficial + PKCE (sem Client Secret) */
+window.Spot=(()=>{
+const RED=location.origin+location.pathname,SCOPE='user-read-playback-state user-modify-playback-state playlist-read-private';
+const get=k=>localStorage.getItem('sp_'+k),set=(k,v)=>localStorage.setItem('sp_'+k,v),del=k=>localStorage.removeItem('sp_'+k);
+const el=(t,txt,fn)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(fn)e.onclick=fn;return e};
+const box=el('section');box.style.cssText='width:100%;margin-bottom:8px;text-align:center;text-transform:none';
+box.innerHTML='<h2>SPOTIFY</h2><div id="spst"></div><input id="spid" placeholder="Client ID do Spotify" aria-label="Client ID"><div><img id="spimg" alt="Capa" width="96" hidden><div id="spnome"></div><div id="spart"></div><div id="sppl"></div><progress id="spbar" max="1" value="0" style="width:100%"></progress></div><div id="spbt"></div><ul id="splist"></ul>';
+document.querySelector('main').insertBefore(box,document.getElementById('f'));
+const q$=i=>document.getElementById(i);
+const dizer=t=>{$('resp').textContent=t;falar(t)};
+const status=t=>q$('spst').textContent=t||(get('refresh')?'Conectado':'Desconectado');
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const rand=()=>b64(crypto.getRandomValues(new Uint8Array(48)));
+async function conectar(){
+ const id=q$('spid').value.trim();if(!/^[0-9a-f]{32}$/i.test(id))return dizer('Informe um Client ID válido, senhor.');
+ set('id',id);const v=rand(),st=rand();sessionStorage.setItem('sp_v',v);sessionStorage.setItem('sp_s',st);
+ const c=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:RED,scope:SCOPE,state:st,code_challenge_method:'S256',code_challenge:c})}
+async function token(dados){
+ const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:get('id'),...dados})});
+ const j=await r.json();if(!r.ok){if(j.error==='invalid_grant')sair();throw Error('Autorização recusada ou expirada. Conecte novamente.')}
+ set('access',j.access_token);set('exp',Date.now()+(j.expires_in-60)*1000);if(j.refresh_token)set('refresh',j.refresh_token)}
+let renovando=null;
+const renovar=()=>renovando||(renovando=token({grant_type:'refresh_token',refresh_token:get('refresh')}).finally(()=>renovando=null));
+async function api(path,method='GET',body,repetiu){
+ if(!get('refresh'))throw Error('Spotify não conectado. Toque em Conectar Spotify.');
+ if(Date.now()>+get('exp'))await renovar();
+ const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+get('access'),...(body&&{'Content-Type':'application/json'})},body:body&&JSON.stringify(body)});
+ if(r.status===401&&!repetiu){await renovar();return api(path,method,body,true)}
+ if(r.status===404&&path.startsWith('/me/player'))throw Error('Nenhum aparelho ativo. Abra o Spotify, toque algo e tente de novo.');
+ if(r.status===403)throw Error('O Spotify negou a ação. Verifique o Premium, o usuário autorizado e as permissões.');
+ if(r.status===429)throw Error('Limite do Spotify atingido. Aguarde um pouco.');
+ if(!r.ok)throw Error('Erro do Spotify ('+r.status+').');
+ const t=await r.text();try{return t?JSON.parse(t):null}catch(e){return null}}
+function sair(){['access','refresh','exp'].forEach(del);atual=null;q$('splist').textContent=q$('spnome').textContent=q$('spart').textContent=q$('sppl').textContent='';q$('spimg').hidden=true;q$('spbar').value=0;status()}
+let atual=null,lido=0,nomes={};
+async function atualizar(){
+ if(!get('refresh')||document.hidden)return;
+ try{const p=await api('/me/player');atual=p;lido=Date.now();const i=p&&p.item;
+  q$('spnome').textContent=i?i.name:'Nada tocando';q$('spart').textContent=i&&i.artists?i.artists.map(a=>a.name).join(', '):'';
+  const img=i&&i.album&&i.album.images[0];q$('spimg').hidden=!img;if(img)q$('spimg').src=img.url;
+  const c=p&&p.context;let pl='';if(c&&c.type==='playlist'){const id=c.uri.split(':').pop();if(!(id in nomes))nomes[id]=await api('/playlists/'+id+'?fields=name').then(x=>x.name,()=>'indisponível');pl='Playlist: '+nomes[id]}q$('sppl').textContent=pl;status()
+ }catch(e){status(e.message)}}
+async function tocar(uri){await api('/me/player/play','PUT',uri?(uri.includes(':track:')?{uris:[uri]}:{context_uri:uri}):undefined);setTimeout(atualizar,800)}
+async function passo(rota,m){await api('/me/player/'+rota,m);setTimeout(atualizar,800)}
+const rodar=f=>Promise.resolve().then(f).catch(e=>dizer(e.message));
+function mostrar(itens){q$('splist').textContent='';itens.forEach(i=>{const l=el('li');l.append(el('button','▶ '+i.name+(i.artists?' · '+i.artists[0].name:''),()=>rodar(()=>tocar(i.uri))));q$('splist').append(l)})}
+async function buscar(termo,tipo){const r=await api('/search?'+new URLSearchParams({q:termo,type:tipo,limit:5}));return r[tipo+'s'].items.filter(Boolean)}
+const playlists=async()=>(await api('/me/playlists?limit=50')).items.filter(Boolean);
+[['Conectar Spotify',conectar],['Desconectar',()=>{sair();dizer('Tokens apagados deste navegador, senhor.')}],['⏮',()=>passo('previous','POST')],['▶',()=>tocar()],['⏸',()=>passo('pause','PUT')],['⏭',()=>passo('next','POST')],['Minhas playlists',async()=>mostrar(await playlists())]].forEach(([n,f])=>q$('spbt').append(el('button',n,()=>rodar(f))));
+q$('spid').value=get('id')||'';
+function comando(txt){
+ const c=txt.trim().replace(/^j\.?a\.?r\.?v\.?i\.?s\.?[,!:]?\s*/i,'').replace(/[.!?]+$/,'').toLowerCase();let m;
+ const faz=(f,fala)=>{rodar(async()=>{await f();if(fala)dizer(fala)});$('in').value='';return true};
+ if(/^conect(ar|e) (o )?spotify$/.test(c))return faz(conectar);
+ if(/^paus(a|ar|e)( (a )?música)?$/.test(c))return faz(()=>passo('pause','PUT'),'Pausado, senhor.');
+ if(/^(retom(ar|e)|continu(ar|e))( (a )?(música|reprodução))?$/.test(c))return faz(()=>tocar(),'Reprodução retomada, senhor.');
+ if(/^(próxima( música)?|pul(ar|e)( (a )?música)?)$/.test(c))return faz(()=>passo('next','POST'),'Avançando, senhor.');
+ if(/^((música )?anterior|volt(ar|e) (a )?música)$/.test(c))return faz(()=>passo('previous','POST'),'Voltando, senhor.');
+ if(/música (atual|está tocando)|o que está tocando/.test(c))return faz(async()=>{await atualizar();dizer(atual&&atual.item?'Tocando '+atual.item.name+', senhor.':'Nada está tocando, senhor.')});
+ if(/minhas playlists/.test(c))return faz(async()=>mostrar(await playlists()),'Eis suas playlists, senhor.');
+ if(m=c.match(/^(?:pesquis(?:ar|e)|procur(?:ar|e)|busc(?:ar|que)) (?:o |a )?(artista|álbum|música)s? (.+)$/))return faz(async()=>mostrar(await buscar(m[2],{artista:'artist','álbum':'album','música':'track'}[m[1]])),'Resultados no painel, senhor.');
+ if(m=c.match(/^(?:tocar|toque|toca|coloque|coloca|reproduzir|reproduza) (?:a |minha )?playlist (.+)$/))return faz(async()=>{const p=(await playlists()).find(x=>x.name.toLowerCase().includes(m[1]));if(!p)throw Error('Não encontrei essa playlist, senhor.');await tocar(p.uri);dizer('Reproduzindo '+p.name+', senhor.')});
+ if(m=c.match(/^(?:tocar|toque|toca|coloque|coloca)(?: uma?)? (.+)$/)){if(/^músicas?$/.test(m[1]))return faz(()=>tocar(),'Certamente, senhor.');
+  return faz(async()=>{const clima=/^músicas /.test(m[1]);dizer(clima?'Certamente, senhor. Vou procurar uma seleção de '+m[1]+'.':'Certamente, senhor.');const [i]=await buscar(m[1],clima?'playlist':'track');if(!i)throw Error('Nada encontrado, senhor.');await tocar(i.uri)})}
+ return false}
+(async()=>{const p=new URLSearchParams(location.search),code=p.get('code'),erro=p.get('error');
+ if(code||erro){const ok=p.get('state')&&p.get('state')===sessionStorage.getItem('sp_s'),v=sessionStorage.getItem('sp_v');sessionStorage.clear();history.replaceState(null,'',RED);
+  if(!ok)dizer('Resposta de autorização inválida, senhor.');else if(erro)dizer('Autorização negada, senhor.');else await rodar(()=>token({grant_type:'authorization_code',code,redirect_uri:RED,code_verifier:v}))}
+ status();atualizar()})();
+setInterval(atualizar,5000);setInterval(()=>{if(atual&&atual.item)q$('spbar').value=Math.min(1,(atual.progress_ms+(atual.is_playing?Date.now()-lido:0))/atual.item.duration_ms)},1000);
+return{comando}})();
