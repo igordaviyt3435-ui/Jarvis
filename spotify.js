@@ -3,12 +3,24 @@ window.Spot=(()=>{
 const RED=location.origin+location.pathname,SCOPE='user-read-playback-state user-modify-playback-state playlist-read-private';
 const get=k=>localStorage.getItem('sp_'+k),set=(k,v)=>localStorage.setItem('sp_'+k,v),del=k=>localStorage.removeItem('sp_'+k);
 const el=(t,txt,fn)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(fn)e.onclick=fn;return e};
-const box=el('section');box.style.cssText='width:100%;margin-bottom:8px;text-align:center;text-transform:none';
-box.innerHTML='<h2>SPOTIFY</h2><div id="spst"></div><input id="spid" placeholder="Client ID do Spotify" aria-label="Client ID"><div><img id="spimg" alt="Capa" width="96" hidden><div id="spnome"></div><div id="spart"></div><div id="sppl"></div><progress id="spbar" max="1" value="0" style="width:100%"></progress></div><div id="spbt"></div><ul id="splist"></ul>';
+const box=el('section');box.id='spbox';
+box.innerHTML=`<style>
+#spbox{width:100%;max-width:560px;margin:0 auto 8px;padding:0;border:0;text-transform:none}
+#spbox summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:6px 10px;border-radius:14px;background:#ffffff0a}
+#spbox summary::after{content:'⌄';margin-left:auto;color:var(--c);font-size:18px}
+#spbox [open] summary::after{content:'⌃'}
+#spimg{width:36px;height:36px;border-radius:8px}
+#spinfo{min-width:0;flex:1}#spnome,#spart{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#spart,#sppl,#spst{opacity:.6;font-size:11px}
+#spbar{display:block;width:100%;height:2px;border:0;accent-color:#4ef2ff}
+#spbt{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px 0}
+#spbt button{border:0;background:none;padding:8px 14px}
+#splist{max-height:30vh;overflow:auto;text-align:center}#spid{width:100%;margin-top:6px}
+</style><details id="spdet"><summary><img id="spimg" alt="Capa" hidden><div id="spinfo"><div id="spnome">Spotify</div><div id="spart"></div></div></summary>
+<div id="spst"></div><div id="sppl"></div><input id="spid" placeholder="Client ID do Spotify" aria-label="Client ID"><div id="spbt"></div><ul id="splist"></ul></details><progress id="spbar" max="1" value="0"></progress>`;
 document.querySelector('main').insertBefore(box,document.getElementById('f'));
 const q$=i=>document.getElementById(i);
 const dizer=t=>{$('resp').textContent=t;falar(t)};
-const status=t=>q$('spst').textContent=t||(get('refresh')?'Conectado':'Desconectado');
+const status=t=>{const on=!!get('refresh');q$('spst').textContent=t||(on?'Conectado':'Desconectado');q$('spid').hidden=on;const b=q$('spbt').children;if(b[0]){b[0].hidden=on;b[1].hidden=!on}if(t&&t!=='Conectado')q$('spdet').open=true};
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const rand=()=>b64(crypto.getRandomValues(new Uint8Array(48)));
 async function conectar(){
@@ -32,7 +44,7 @@ async function api(path,method='GET',body,repetiu){
  if(r.status===429)throw Error('Limite do Spotify atingido. Aguarde um pouco.');
  if(!r.ok)throw Error('Erro do Spotify ('+r.status+').');
  const t=await r.text();try{return t?JSON.parse(t):null}catch(e){return null}}
-function sair(){['access','refresh','exp'].forEach(del);atual=null;q$('splist').textContent=q$('spnome').textContent=q$('spart').textContent=q$('sppl').textContent='';q$('spimg').hidden=true;q$('spbar').value=0;status()}
+function sair(){['access','refresh','exp'].forEach(del);atual=null;q$('splist').textContent=q$('spart').textContent=q$('sppl').textContent='';q$('spnome').textContent='Spotify';q$('spimg').hidden=true;q$('spbar').value=0;status()}
 let atual=null,lido=0,nomes={};
 async function atualizar(){
  if(!get('refresh')||document.hidden)return;
@@ -44,7 +56,7 @@ async function atualizar(){
 async function tocar(uri){await api('/me/player/play','PUT',uri?(uri.includes(':track:')?{uris:[uri]}:{context_uri:uri}):undefined);setTimeout(atualizar,800)}
 async function passo(rota,m){await api('/me/player/'+rota,m);setTimeout(atualizar,800)}
 const rodar=f=>Promise.resolve().then(f).catch(e=>dizer(e.message));
-function mostrar(itens){q$('splist').textContent='';itens.forEach(i=>{const l=el('li');l.append(el('button','▶ '+i.name+(i.artists?' · '+i.artists[0].name:''),()=>rodar(()=>tocar(i.uri))));q$('splist').append(l)})}
+function mostrar(itens){q$('spdet').open=true;q$('splist').textContent='';itens.forEach(i=>{const l=el('li');l.append(el('button','▶ '+i.name+(i.artists?' · '+i.artists[0].name:''),()=>rodar(()=>tocar(i.uri))));q$('splist').append(l)})}
 async function buscar(termo,tipo){const r=await api('/search?'+new URLSearchParams({q:termo,type:tipo,limit:5}));return r[tipo+'s'].items.filter(Boolean)}
 const playlists=async()=>(await api('/me/playlists?limit=50')).items.filter(Boolean);
 [['Conectar Spotify',conectar],['Desconectar',()=>{sair();dizer('Tokens apagados deste navegador, senhor.')}],['⏮',()=>passo('previous','POST')],['▶',()=>tocar()],['⏸',()=>passo('pause','PUT')],['⏭',()=>passo('next','POST')],['Minhas playlists',async()=>mostrar(await playlists())]].forEach(([n,f])=>q$('spbt').append(el('button',n,()=>rodar(f))));
