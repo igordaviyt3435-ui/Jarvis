@@ -45,8 +45,19 @@ async function api(path,method='GET',body,repetiu){
  if(r.status===429)throw Error('Limite do Spotify atingido. Aguarde um pouco.');
  if(!r.ok)throw Error('Erro do Spotify ('+r.status+').');
  const t=await r.text();try{return t?JSON.parse(t):null}catch(e){return null}}
-function sair(){['access','refresh','exp'].forEach(del);atual=null;q$('splist').textContent=q$('spart').textContent=q$('sppl').textContent='';q$('spnome').textContent='Spotify';q$('spimg').hidden=true;q$('spbar').value=0;status()}
-let atual=null,lido=0,nomes={};
+function sair(){window.CLIMA=null;['access','refresh','exp'].forEach(del);atual=null;q$('splist').textContent=q$('spart').textContent=q$('sppl').textContent='';q$('spnome').textContent='Spotify';q$('spimg').hidden=true;q$('spbar').value=0;status()}
+let atual=null,lido=0,nomes={},generos={};
+const CLIMAS={calmo:{cor:'#4fe0c0',vel:.15,bpm:60,amp:.05},romântico:{cor:'#ff7fb5',vel:.2,bpm:75,amp:.09},animado:{cor:'#ffb545',vel:.7,bpm:118,amp:.15},intenso:{cor:'#ff4d5e',vel:1.3,bpm:145,amp:.22},neutro:{cor:'#35c6ff',vel:.35,bpm:95,amp:.08}};
+const escolhas=()=>{try{return JSON.parse(get('climas'))||{}}catch(e){return{}}};
+async function clima(i){const a=i.artists&&i.artists[0];const salvo=a&&escolhas()[a.name];if(salvo)return salvo;
+ if(a&&a.id&&!(a.id in generos))generos[a.id]=await api('/artists/'+a.id).then(x=>(x.genres||[]).join(' '),()=>'');
+ const t=((a&&generos[a.id])+' '+i.name+' '+(a&&a.name)).toLowerCase();
+ if(/metal|rock|trap|phonk|hardcore|drill/.test(t))return'intenso';
+ if(/funk|beat|dance|electro|house|pagode|samba|forr|piseiro|pop|reggaeton|remix/.test(t))return'animado';
+ if(/sertanejo|romant|r&b|soul|amor|saudade|love/.test(t))return'romântico';
+ if(/lo-?fi|ambient|classical|cl[aá]ssic|jazz|acoustic|ac[uú]stic|mpb|bossa|piano|sleep|calm/.test(t))return'calmo';
+ return'neutro'}
+async function aplicar(p){const i=p&&p.item;if(!i||!p.is_playing){window.CLIMA=null;return}const n=await clima(i);window.CLIMA={...CLIMAS[n],nome:n}}
 const botao=tocando=>{const b=q$('spbt').children[3];if(b){b.textContent=tocando?'❚❚':'▶';b.setAttribute('aria-label',tocando?'Pausar':'Tocar')}};
 async function volume(n,delta){if(delta){const p=await api('/me/player');if(!p||!p.device)throw Error('Nenhum aparelho ativo, senhor.');n=p.device.volume_percent+delta}n=Math.max(0,Math.min(100,Math.round(n)));await api('/me/player/volume?volume_percent='+n,'PUT');dizer('Volume em '+n+' por cento, senhor.')}
 async function atualizar(){
@@ -54,7 +65,7 @@ async function atualizar(){
  try{const p=await api('/me/player');atual=p;lido=Date.now();botao(!!(p&&p.is_playing));const i=p&&p.item;
   q$('spnome').textContent=i?i.name:'Nada tocando';q$('spart').textContent=i&&i.artists?i.artists.map(a=>a.name).join(', '):'';
   const img=i&&i.album&&i.album.images[0];q$('spimg').hidden=!img;if(img)q$('spimg').src=img.url;
-  const c=p&&p.context;let pl='';if(c&&c.type==='playlist'){const id=c.uri.split(':').pop();if(!(id in nomes))nomes[id]=await api('/playlists/'+id+'?fields=name').then(x=>x.name,()=>'indisponível');pl='Playlist: '+nomes[id]}q$('sppl').textContent=pl;status()
+  const c=p&&p.context;let pl='';if(c&&c.type==='playlist'){const id=c.uri.split(':').pop();if(!(id in nomes))nomes[id]=await api('/playlists/'+id+'?fields=name').then(x=>x.name,()=>'indisponível');pl='Playlist: '+nomes[id]}await aplicar(p);q$('sppl').textContent=[pl,window.CLIMA&&'Clima estimado: '+window.CLIMA.nome].filter(Boolean).join(' · ');status()
  }catch(e){status(e.message)}}
 async function tocar(uri){await api('/me/player/play','PUT',uri?(uri.includes(':track:')?{uris:[uri]}:{context_uri:uri}):undefined);setTimeout(atualizar,800)}
 async function passo(rota,m){await api('/me/player/'+rota,m);setTimeout(atualizar,800)}
@@ -70,6 +81,7 @@ function comando(txt){
  if(m=c.match(/^volume (?:em |para )?(\d{1,3})\s*(?:%|por cento)?$/))return faz(()=>volume(+m[1]));
  if(m=c.match(/^(aument|diminu|abaix)\S* (?:o )?volume$/))return faz(()=>volume(0,m[1]==='aument'?10:-10));
  if(/^abr(a|e|ir) (o )?spotify$/.test(c)){$('in').value='';$('resp').textContent='Toque no link, senhor.\n';$('resp').append(link('https://open.spotify.com/','Abrir o Spotify'));return true}
+ if(m=c.match(/^clima (calmo|romântico|animado|intenso|neutro|automático)$/))return faz(async()=>{const a=atual&&atual.item&&atual.item.artists[0];if(!a)throw Error('Nada tocando, senhor.');const e=escolhas();if(m[1]==='automático')delete e[a.name];else e[a.name]=m[1];set('climas',JSON.stringify(e));await atualizar();dizer('Clima ajustado, senhor.')});
  if(/^conect(ar|e) (o )?spotify$/.test(c))return faz(conectar);
  if(/^paus(a|ar|e)( (a )?música)?$/.test(c))return faz(()=>passo('pause','PUT'),'Pausado, senhor.');
  if(/^(retom(ar|e)|continu(ar|e))( (a )?(música|reprodução))?$/.test(c))return faz(()=>tocar(),'Reprodução retomada, senhor.');
