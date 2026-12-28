@@ -307,7 +307,7 @@ APPS.forEach(app=>{const l=document.createElement('li'),b=document.createElement
  l.textContent=app[0]+': '+(app[0]==='Configurações'?'não suportado':app[0]==='Câmera'?'captura pelo navegador':'instalação não verificável')+' ';l.append(b);$('al').append(l)});
 desAberturas();
 async function enviar(q){
- q=validarTexto(q);if(!q)return;if(!ocupado&&abrirApp(q))return;if(!ocupado&&window.Spot&&Spot.comando(q))return;if(!ocupado&&device(q))return;
+ q=validarTexto(q);if(!q)return;if(!ocupado&&abrirApp(q))return;if(!ocupado&&window.Spot&&Spot.comando(q))return;if(!ocupado&&window.Busca&&Busca.comando(q))return;if(!ocupado&&device(q))return;
  if(ocupado||!q.trim())return;if(!navigator.onLine){$('in').value=q;$('resp').textContent='Sem conexão, senhor. O comando ficou no campo.';return}
  while(pedidos.length&&Date.now()-pedidos[0]>60000)pedidos.shift();
  if(pedidos.length>=6){$('in').value=q;$('resp').textContent='Muitos comandos em um minuto, senhor. Aguarde um instante.';return}pedidos.push(Date.now());
@@ -369,5 +369,6 @@ $('menu').onclick=()=>$('menu').setAttribute('aria-expanded',$('app').classList.
 addEventListener('click',e=>{if(!e.target.closest('#mic,#cv,#env,#teste,#ouvir,#in,#brief'))falar(saud)},{once:true});cv.onkeydown=e=>{if(e.key==='Enter')ouvir()};
 </script>
 <script src="spotify.js"></script>
+<script src="search.js"></script>
 </body>
 </html>
