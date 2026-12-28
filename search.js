@@ -32,6 +32,12 @@ function comando(txt){
  const c=txt.trim().replace(/^j\.?a\.?r\.?v\.?i\.?s\.?[,!:]?\s*/i,'').replace(/[.!?]+$/,'');
  const m=c.match(/^(?:pesquis[ea]r?|procur[ea]r?|busqu?e|buscar|encontr[ea]r?)(?: na internet)?(?: sobre| por)?\s+(.+)$/i);
  const atual=/^(o que aconteceu|quais (são )?as (últimas )?notícias|notícias|previsão do tempo|cotação|preço d|compare )|\b(hoje|agora|atualmente)\b.*\b(brasil|mundo|notícia|preço|cotação)\b/i.test(c);
- if(!m&&!atual)return false;
- $('in').value='';pesquisar(m?m[1]:c);return true}
+ const semIA=!(window.claude&&window.claude.use); // site hospedado: sem IA de conversa
+ if(!m&&!atual&&!semIA)return false;
+ if(/^(abr|acesse)/i.test(c))return false;
+ const dizer=t=>{$('in').value='';$('resp').textContent=t;falar(t);return true};
+ const tarefa=c.match(/^(?:anot[ea]r?|lembre(?:-me)? de|adicion[ea]r?)(?: a| uma)?(?: tarefa)?[:,]?\s+(.+)$/i);
+ if(semIA&&tarefa){tar.push(tarefa[1].slice(0,180));salvar();listas();return dizer('Tarefa anotada, senhor.')}
+ if(semIA&&/^que horas|^qual (é )?a (hora|data)|^que dia/i.test(c))return dizer(new Date().toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'})+', senhor.');
+ $('in').value='';pesquisar(/briefing/i.test(c)?'principais notícias de hoje no Brasil e em tecnologia':m?m[1]:c.slice(0,200));return true}
 return{comando}})();
