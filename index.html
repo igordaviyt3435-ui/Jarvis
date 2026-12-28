@@ -352,6 +352,7 @@ if(navigator.getBattery)navigator.getBattery().then(b=>{b.addEventListener('leve
 $('voz').onclick=()=>{voz=!voz;$('voz').textContent='Voz: '+(voz?'ligada':'desligada');$('voz').setAttribute('aria-pressed',voz);if(!voz&&window.speechSynthesis){speechSynthesis.cancel();mudar(ocupado?'analise':'espera')}};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function ouvir(){
+ if(window.Wake&&Wake.ativo){Wake.comandar();return}
  if(ocupado||estado==='ouvindo')return;
  const falha=()=>{mudar('espera');$('resp').textContent='Microfone indisponível, senhor. Use o ditado do teclado.'};
  if(!SR)return falha();
@@ -369,9 +370,10 @@ $('resp').textContent=saud;
 $('sd').textContent=saud.split(',')[0];
 $('brief').onclick=()=>enviar('Faça meu briefing de hoje: data, principais notícias do Brasil e de tecnologia, o clima (se souber minha localização) e minhas tarefas. Curto, para ser falado.');
 $('menu').onclick=()=>$('menu').setAttribute('aria-expanded',$('app').classList.toggle('paineis'));
-addEventListener('click',e=>{if(!e.target.closest('#mic,#cv,#env,#teste,#ouvir,#in,#brief'))falar(saud)},{once:true});cv.onkeydown=e=>{if(e.key==='Enter')ouvir()};
+addEventListener('click',e=>{if(!e.target.closest('#mic,#cv,#env,#teste,#ouvir,#in,#brief,#wk,#wkx'))falar(saud)},{once:true});cv.onkeydown=e=>{if(e.key==='Enter')ouvir()};
 </script>
 <script src="spotify.js"></script>
 <script src="search.js"></script>
+<script src="wake.js"></script>
 </body>
 </html>

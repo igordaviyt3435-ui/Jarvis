@@ -8,12 +8,12 @@ e('bu').value=ls('url');e('bc').value=ls('code');
 e('bu').onchange=()=>ls('url',e('bu').value.trim());e('bc').onchange=()=>ls('code',e('bc').value.trim());
 let hist=[];try{hist=JSON.parse(ls('hist'))||[]}catch(x){}
 function historico(){e('bh').textContent='';hist.forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>pesquisar(q);e('bh').append(b)})}
-let ativo=false;
+let ativo=false,atualC=null;
 async function pesquisar(q){
  if(ativo||!q.trim())return;
  if(!/^https:\/\//.test(ls('url'))){box.open=true;e('bs').textContent='Configure o endereço do backend.';return}
  ativo=true;box.open=true;e('br').textContent='';e('bs').textContent='Pesquisando…';$('resp').textContent='Consultando a internet, senhor.';
- const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+ const c=atualC=new AbortController(),t=setTimeout(()=>c.abort(),20000);
  try{
   const r=await fetch(ls('url'),{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json','X-Jarvis-Code':ls('code')},body:JSON.stringify({q,noticia:/notícia|aconteceu|hoje/i.test(q)})});
   const d=await r.json();if(!r.ok)throw Error(d.erro);
@@ -22,7 +22,7 @@ async function pesquisar(q){
   const texto=!n?'Não encontrei resultados suficientes, senhor.':(d.resposta||'Pesquisa concluída, senhor. Primeiro resultado: '+d.resultados[0].titulo)+(n<2?' Há apenas uma fonte.':'');
   $('resp').textContent=texto;falar(texto);
   hist=[d.consulta,...hist.filter(h=>h!==d.consulta)].slice(0,6);ls('hist',JSON.stringify(hist));historico()
- }catch(x){e('bs').textContent=$('resp').textContent='A pesquisa falhou, senhor: '+(x.name==='AbortError'?'tempo esgotado':x.message)}
+ }catch(x){e('bs').textContent=$('resp').textContent='A pesquisa falhou, senhor: '+(x.name==='AbortError'?'cancelada ou tempo esgotado':x.message)}
  finally{clearTimeout(t);ativo=false}}
 e('bb').onclick=()=>pesquisar(e('bq').value);e('bq').onkeydown=k=>{if(k.key==='Enter')pesquisar(e('bq').value)};
 e('bv').onclick=()=>ouvir(); // reutiliza o reconhecimento existente
@@ -40,4 +40,4 @@ function comando(txt){
  if(semIA&&tarefa){tar.push(tarefa[1].slice(0,180));salvar();listas();return dizer('Tarefa anotada, senhor.')}
  if(semIA&&/^que horas|^qual (é )?a (hora|data)|^que dia/i.test(c))return dizer(new Date().toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'})+', senhor.');
  $('in').value='';pesquisar(/briefing/i.test(c)?'principais notícias de hoje no Brasil e em tecnologia':m?m[1]:c.slice(0,200));return true}
-return{comando}})();
+return{comando,cancelar(){atualC&&atualC.abort()}}})();
