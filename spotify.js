@@ -39,6 +39,7 @@ async function api(path,method='GET',body,repetiu){
  if(Date.now()>+get('exp'))await renovar();
  const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+get('access'),...(body&&{'Content-Type':'application/json'})},body:body&&JSON.stringify(body)});
  if(r.status===401&&!repetiu){await renovar();return api(path,method,body,true)}
+ if(r.status===404&&path.startsWith('/me/player')&&!repetiu){const d=await api('/me/player/devices');const a=d&&d.devices.find(x=>!x.is_restricted);if(a)return api(path+(path.includes('?')?'&':'?')+'device_id='+encodeURIComponent(a.id),method,body,true)}
  if(r.status===404&&path.startsWith('/me/player'))throw Error('Nenhum aparelho ativo. Abra o Spotify, toque algo e tente de novo.');
  if(r.status===403)throw Error('O Spotify negou a ação. Verifique o Premium, o usuário autorizado e as permissões.');
  if(r.status===429)throw Error('Limite do Spotify atingido. Aguarde um pouco.');
@@ -46,6 +47,7 @@ async function api(path,method='GET',body,repetiu){
  const t=await r.text();try{return t?JSON.parse(t):null}catch(e){return null}}
 function sair(){['access','refresh','exp'].forEach(del);atual=null;q$('splist').textContent=q$('spart').textContent=q$('sppl').textContent='';q$('spnome').textContent='Spotify';q$('spimg').hidden=true;q$('spbar').value=0;status()}
 let atual=null,lido=0,nomes={};
+async function volume(n,delta){if(delta){const p=await api('/me/player');if(!p||!p.device)throw Error('Nenhum aparelho ativo, senhor.');n=p.device.volume_percent+delta}n=Math.max(0,Math.min(100,Math.round(n)));await api('/me/player/volume?volume_percent='+n,'PUT');dizer('Volume em '+n+' por cento, senhor.')}
 async function atualizar(){
  if(!get('refresh')||document.hidden)return;
  try{const p=await api('/me/player');atual=p;lido=Date.now();const i=p&&p.item;
@@ -64,6 +66,9 @@ q$('spid').value=get('id')||'';
 function comando(txt){
  const c=txt.trim().replace(/^j\.?a\.?r\.?v\.?i\.?s\.?[,!:]?\s*/i,'').replace(/[.!?]+$/,'').toLowerCase();let m;
  const faz=(f,fala)=>{rodar(async()=>{await f();if(fala)dizer(fala)});$('in').value='';return true};
+ if(m=c.match(/^volume (?:em |para )?(\d{1,3})\s*(?:%|por cento)?$/))return faz(()=>volume(+m[1]));
+ if(m=c.match(/^(aument|diminu|abaix)\S* (?:o )?volume$/))return faz(()=>volume(0,m[1]==='aument'?10:-10));
+ if(/^abr(a|e|ir) (o )?spotify$/.test(c)){$('in').value='';$('resp').textContent='Toque no link, senhor.\n';$('resp').append(link('https://open.spotify.com/','Abrir o Spotify'));return true}
  if(/^conect(ar|e) (o )?spotify$/.test(c))return faz(conectar);
  if(/^paus(a|ar|e)( (a )?música)?$/.test(c))return faz(()=>passo('pause','PUT'),'Pausado, senhor.');
  if(/^(retom(ar|e)|continu(ar|e))( (a )?(música|reprodução))?$/.test(c))return faz(()=>tocar(),'Reprodução retomada, senhor.');
@@ -72,7 +77,7 @@ function comando(txt){
  if(/música (atual|está tocando)|o que está tocando/.test(c))return faz(async()=>{await atualizar();dizer(atual&&atual.item?'Tocando '+atual.item.name+', senhor.':'Nada está tocando, senhor.')});
  if(/minhas playlists/.test(c))return faz(async()=>mostrar(await playlists()),'Eis suas playlists, senhor.');
  if(m=c.match(/^(?:pesquis(?:ar|e)|procur(?:ar|e)|busc(?:ar|que)) (?:o |a )?(artista|álbum|música)s? (.+)$/))return faz(async()=>mostrar(await buscar(m[2],{artista:'artist','álbum':'album','música':'track'}[m[1]])),'Resultados no painel, senhor.');
- if(m=c.match(/^(?:tocar|toque|toca|coloque|coloca|reproduzir|reproduza) (?:a |minha )?playlist (.+)$/))return faz(async()=>{const p=(await playlists()).find(x=>x.name.toLowerCase().includes(m[1]));if(!p)throw Error('Não encontrei essa playlist, senhor.');await tocar(p.uri);dizer('Reproduzindo '+p.name+', senhor.')});
+ if(m=c.match(/^(?:tocar|toque|toca|coloque|coloca|reproduzir|reproduza) (?:a |minha )?playlist (.+)$/))return faz(async()=>{const p=(await playlists()).find(x=>x.name.toLowerCase().includes(m[1]))||(await buscar(m[1],'playlist'))[0];if(!p)throw Error('Não encontrei essa playlist, senhor.');await tocar(p.uri);dizer('Reproduzindo '+p.name+', senhor.')});
  if(m=c.match(/^(?:tocar|toque|toca|coloque|coloca)(?: uma?)? (.+)$/)){if(/^músicas?$/.test(m[1]))return faz(()=>tocar(),'Certamente, senhor.');
   return faz(async()=>{const clima=/^músicas /.test(m[1]);dizer(clima?'Certamente, senhor. Vou procurar uma seleção de '+m[1]+'.':'Certamente, senhor.');const [i]=await buscar(m[1],clima?'playlist':'track');if(!i)throw Error('Nada encontrado, senhor.');await tocar(i.uri)})}
  return false}

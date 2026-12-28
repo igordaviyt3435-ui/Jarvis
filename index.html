@@ -116,6 +116,7 @@ progress#spbar{accent-color:#59c2ff}#dock{display:flex;justify-content:center;ga
 <section><h2>Modo</h2><button id="modo"></button></section>
 <section><details id="dg"><summary>Diagnóstico</summary><div id="diag" style="white-space:pre-wrap"></div></details></section>
 <section id="security"><h2>J.A.R.V.I.S. Security Core</h2><div id="secstatus" aria-live="polite">Verificando proteções…</div><button type="button" id="safeMode" aria-pressed="true">Modo protegido: ligado</button><button type="button" id="clearData">Apagar histórico e tarefas</button><div id="secinfo" style="text-transform:none;margin-top:6px">Proteção local do painel. Não substitui a segurança do Android.</div></section>
+<section><h2>App Launcher</h2><ul id="al"></ul><input id="cam" type="file" accept="image/*" capture="environment" hidden><details><summary>Histórico de aberturas</summary><ul id="ah"></ul></details></section>
 <section><h2>Voz</h2><select id="vs" aria-label="Escolher voz" style="width:100%;font:inherit;color:var(--w);background:#04141c;border:1px solid var(--l);padding:8px;margin-bottom:6px"></select><button id="teste">Testar voz</button> <button id="voz" aria-pressed="true">Voz: ligada</button></section>
 </aside>
 </div>
@@ -135,7 +136,7 @@ function atualizarSeguranca(){
 $('safeMode').onclick=()=>{modoProtegido=!modoProtegido;try{localStorage.setItem('jv_safe',modoProtegido?'1':'0')}catch(e){}atualizarSeguranca();};
 const armado={};
 function confirmar(id,aviso){if(Date.now()-(armado[id]||0)<8000){armado[id]=0;return true}armado[id]=Date.now();$('resp').textContent=aviso+' Toque novamente em até 8 segundos para confirmar.';$('secinfo').textContent=$('resp').textContent;return false}
-$('clearData').onclick=()=>{if(!confirmar('apagar','Isto apagará histórico, tarefas, pesquisas, assuntos monitorados e rascunho.'))return;if(ocupado&&ctl)ctl.abort();['jv_h','jv_t','jv_b','jv_r','jv_p'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});hist=[];tar.length=0;buscas.length=0;PM={on:false,int:60,prox:0,t:[],n:[]};local=null;$('in').value='';$('cid').value='';$('clima').textContent='Informe a cidade';listas();historico();pmDes();$('resp').textContent=$('secinfo').textContent='Dados locais apagados, senhor.'};
+$('clearData').onclick=()=>{if(!confirmar('apagar','Isto apagará histórico, tarefas, pesquisas, assuntos monitorados e rascunho.'))return;if(ocupado&&ctl)ctl.abort();['jv_h','jv_t','jv_b','jv_r','jv_p','jv_a'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});hist=[];tar.length=0;buscas.length=0;PM={on:false,int:60,prox:0,t:[],n:[]};local=null;$('in').value='';$('cid').value='';$('clima').textContent='Informe a cidade';listas();historico();pmDes();$('resp').textContent=$('secinfo').textContent='Dados locais apagados, senhor.'};
 function validarTexto(v){return String(v??'').trim().slice(0,limiteTexto)}
 atualizarSeguranca();
 const erros=[],erro=m=>{erros.push(new Date().toLocaleTimeString('pt-BR')+' '+String(m).slice(0,90));if(erros.length>10)erros.shift()};
@@ -262,8 +263,51 @@ $('pi').onchange=()=>{PM.int=+$('pi').value;PM.prox=Date.now()+PM.int*60000;pmSa
 $('pv').onclick=pmVer;
 function pmCiclo(){if(PM.on&&!document.hidden&&Date.now()>=PM.prox)pmVer()}
 setInterval(pmCiclo,60000);setTimeout(()=>{pmDes();pmCiclo()},2000);
+/* ANDROID APP LAUNCHER
+   Só abre itens desta lista fixa: nenhum endereço vem da IA ou do usuário.
+   intent:// é o formato do Chrome para Android; sem o app, usa browser_fallback_url.
+   O navegador não informa quais apps existem nem confirma qual tela abriu. */
+const intent=(web,pacote)=>'intent://'+web.slice(8)+'#Intent;scheme=https;package='+pacote+';S.browser_fallback_url='+encodeURIComponent(web)+';end';
+const APPS=[
+ ['YouTube',/^you ?tube$/,'https://www.youtube.com/','com.google.android.youtube'],
+ ['Instagram',/^insta(gram)?$/,'https://www.instagram.com/','com.instagram.android'],
+ ['WhatsApp',/^(whats ?app|zap)$/,'https://web.whatsapp.com/','com.whatsapp','https://wa.me/?text=Ol%C3%A1'],
+ ['Spotify',/^spotify$/,'https://open.spotify.com/','com.spotify.music'],
+ ['Chrome',/^(google )?chrome$/,'https://www.google.com/','com.android.chrome'],
+ ['Google Maps',/^(google )?(maps|mapas?)$/,'https://www.google.com/maps','com.google.android.apps.maps'],
+ ['Gmail',/^(g ?mail|e-?mail)$/,'https://mail.google.com/','com.google.android.gm','mailto:'],
+ ['TikTok',/^tik ?tok$/,'https://www.tiktok.com/','com.zhiliaoapp.musically'],
+ ['Câmera',/^c[âa]mera$/,null,null],
+ ['Configurações',/^(configura[çc][õo]es|ajustes)$/,null,null]
+];
+function endereco([nome,,web,pacote,especial]){
+ if(!/Android/i.test(navigator.userAgent))return web;
+ if(especial==='mailto:')return 'intent:#Intent;action=android.intent.action.VIEW;scheme=mailto;package='+pacote+';S.browser_fallback_url='+encodeURIComponent(web)+';end';
+ if(especial)return 'intent://'+especial.slice(8)+'#Intent;scheme=https;package='+pacote+';S.browser_fallback_url='+encodeURIComponent(web)+';end';
+ return intent(web,pacote)}
+let aberturas=ler('jv_a');
+function registrar(t){aberturas.unshift(new Date().toLocaleTimeString('pt-BR')+' '+t);aberturas.length=Math.min(aberturas.length,10);try{localStorage.setItem('jv_a',JSON.stringify(aberturas))}catch(e){}desAberturas()}
+function desAberturas(){$('ah').textContent='';aberturas.forEach(t=>{const l=document.createElement('li');l.textContent=t;$('ah').append(l)})}
+function acompanhar(nome){let saiu=false;const v=()=>{if(document.hidden)saiu=true};document.addEventListener('visibilitychange',v);
+ setTimeout(()=>{document.removeEventListener('visibilitychange',v);registrar(nome+(saiu?': saiu da tela (app não confirmado)':': abertura não confirmada'));$('resp').textContent=saiu?'Saí para outra tela, senhor, mas não posso confirmar se era o aplicativo '+nome+'.':'A abertura de '+nome+' não foi confirmada, senhor.'},2500)}
+function preparar(app){
+ const [nome,,web]=app,r=$('resp');$('in').value='';
+ if(nome==='Configurações'){r.textContent='O navegador não permite abrir as Configurações do Android, senhor.';registrar(nome+': não suportado');falar(r.textContent);return}
+ let a;
+ if(nome==='Câmera'){a=document.createElement('button');a.type='button';a.textContent='Abrir câmera';a.onclick=()=>{$('cam').value='';$('cam').click();registrar('Câmera: seletor solicitado')}}
+ else{a=link(endereco(app),'Abrir '+nome);a.target='_self';if(!/^intent:/.test(a.href))a.target='_blank';a.addEventListener('click',()=>acompanhar(nome))}
+ r.textContent=navigator.userActivation&&navigator.userActivation.isActive?'Tentando abrir '+nome+', senhor.\n':'Toque para abrir '+nome+', senhor.\n';r.append(a);
+ if(nome!=='Câmera'){const w=link(web,'Versão web');r.append(w)}
+ if(navigator.userActivation&&navigator.userActivation.isActive)a.click()}
+function abrirApp(q){
+ const c=q.toLowerCase().trim().replace(/^(j\.?a\.?r\.?v\.?i\.?s\.?)[,!:]?\s*/,'').replace(/[.!?]+$/,'');
+ const m=c.match(/^(?:abra|abre|abrir|inicia|inicie|iniciar|entra n[oa]|entre n[oa]|entrar n[oa])\s+(?:(?:o|a|as|os)\s+)?(.+)$/);
+ const app=m&&APPS.find(a=>a[1].test(m[1].trim()));if(!app)return false;preparar(app);return true}
+APPS.forEach(app=>{const l=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent='Testar';b.onclick=()=>{preparar(app);$('app').classList.remove('paineis')};
+ l.textContent=app[0]+': '+(app[0]==='Configurações'?'não suportado':app[0]==='Câmera'?'captura pelo navegador':'instalação não verificável')+' ';l.append(b);$('al').append(l)});
+desAberturas();
 async function enviar(q){
- q=validarTexto(q);if(!q)return;if(!ocupado&&window.Spot&&Spot.comando(q))return;if(!ocupado&&device(q))return;
+ q=validarTexto(q);if(!q)return;if(!ocupado&&abrirApp(q))return;if(!ocupado&&window.Spot&&Spot.comando(q))return;if(!ocupado&&device(q))return;
  if(ocupado||!q.trim())return;if(!navigator.onLine){$('in').value=q;$('resp').textContent='Sem conexão, senhor. O comando ficou no campo.';return}
  while(pedidos.length&&Date.now()-pedidos[0]>60000)pedidos.shift();
  if(pedidos.length>=6){$('in').value=q;$('resp').textContent='Muitos comandos em um minuto, senhor. Aguarde um instante.';return}pedidos.push(Date.now());
