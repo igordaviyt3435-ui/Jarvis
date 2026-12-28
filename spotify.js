@@ -74,7 +74,7 @@ function mostrar(itens){q$('spdet').open=true;q$('splist').textContent='';itens.
 async function buscar(termo,tipo){const r=await api('/search?'+new URLSearchParams({q:termo,type:tipo,limit:5}));return r[tipo+'s'].items.filter(Boolean)}
 const playlists=async()=>(await api('/me/playlists?limit=50')).items.filter(Boolean);
 [['Conectar Spotify',conectar],['Desconectar',()=>{sair();dizer('Tokens apagados deste navegador, senhor.')}],['⏮',()=>passo('previous','POST')],['▶',async()=>{const p=await api('/me/player');if(p&&p.is_playing)await passo('pause','PUT');else await tocar();botao(!(p&&p.is_playing))}],['⏭',()=>passo('next','POST')],['Minhas playlists',async()=>mostrar(await playlists())]].forEach(([n,f])=>q$('spbt').append(el('button',n,()=>rodar(f))));
-q$('spid').value=get('id')||'';
+q$('spid').value=get('id')||'be6b1654cf71426b9e48f38671ecfb02'; // Client ID é público (PKCE)
 function comando(txt){
  const c=txt.trim().replace(/^j\.?a\.?r\.?v\.?i\.?s\.?[,!:]?\s*/i,'').replace(/[.!?]+$/,'').toLowerCase();let m;
  const faz=(f,fala)=>{rodar(async()=>{await f();if(fala)dizer(fala)});$('in').value='';return true};

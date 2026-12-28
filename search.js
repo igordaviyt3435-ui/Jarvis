@@ -4,6 +4,7 @@ const box=document.createElement('details');box.id='busca';box.style.cssText='wi
 box.innerHTML='<summary>J.A.R.V.I.S. Search Engine</summary><input id="bq" placeholder="O que pesquisar?" maxlength="200"><button type="button" id="bb">Pesquisar</button> <button type="button" id="bv">Voz</button><div id="bs"></div><ul id="br" style="max-height:35vh;overflow:auto"></ul><div id="bh"></div><details><summary>Configurar backend</summary><input id="bu" placeholder="https://….workers.dev"><input id="bc" type="password" placeholder="Código de acesso"></details>';
 document.querySelector('main').insertBefore(box,document.getElementById('f'));
 const e=i=>document.getElementById(i),ls=(k,v)=>v===undefined?localStorage.getItem('jv_s_'+k)||'':localStorage.setItem('jv_s_'+k,v);
+if(!ls('url'))ls('url','https://jarvis-busca.igordavi-yt3435.workers.dev'); // já vem configurado
 e('bu').value=ls('url');e('bc').value=ls('code');
 e('bu').onchange=()=>ls('url',e('bu').value.trim());e('bc').onchange=()=>ls('code',e('bc').value.trim());
 let hist=[];try{hist=JSON.parse(ls('hist'))||[]}catch(x){}
