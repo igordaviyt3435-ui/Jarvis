@@ -47,10 +47,11 @@ async function api(path,method='GET',body,repetiu){
  const t=await r.text();try{return t?JSON.parse(t):null}catch(e){return null}}
 function sair(){['access','refresh','exp'].forEach(del);atual=null;q$('splist').textContent=q$('spart').textContent=q$('sppl').textContent='';q$('spnome').textContent='Spotify';q$('spimg').hidden=true;q$('spbar').value=0;status()}
 let atual=null,lido=0,nomes={};
+const botao=tocando=>{const b=q$('spbt').children[3];if(b){b.textContent=tocando?'❚❚':'▶';b.setAttribute('aria-label',tocando?'Pausar':'Tocar')}};
 async function volume(n,delta){if(delta){const p=await api('/me/player');if(!p||!p.device)throw Error('Nenhum aparelho ativo, senhor.');n=p.device.volume_percent+delta}n=Math.max(0,Math.min(100,Math.round(n)));await api('/me/player/volume?volume_percent='+n,'PUT');dizer('Volume em '+n+' por cento, senhor.')}
 async function atualizar(){
  if(!get('refresh')||document.hidden)return;
- try{const p=await api('/me/player');atual=p;lido=Date.now();const i=p&&p.item;
+ try{const p=await api('/me/player');atual=p;lido=Date.now();botao(!!(p&&p.is_playing));const i=p&&p.item;
   q$('spnome').textContent=i?i.name:'Nada tocando';q$('spart').textContent=i&&i.artists?i.artists.map(a=>a.name).join(', '):'';
   const img=i&&i.album&&i.album.images[0];q$('spimg').hidden=!img;if(img)q$('spimg').src=img.url;
   const c=p&&p.context;let pl='';if(c&&c.type==='playlist'){const id=c.uri.split(':').pop();if(!(id in nomes))nomes[id]=await api('/playlists/'+id+'?fields=name').then(x=>x.name,()=>'indisponível');pl='Playlist: '+nomes[id]}q$('sppl').textContent=pl;status()
@@ -61,7 +62,7 @@ const rodar=f=>Promise.resolve().then(f).catch(e=>dizer(e.message));
 function mostrar(itens){q$('spdet').open=true;q$('splist').textContent='';itens.forEach(i=>{const l=el('li');l.append(el('button','▶ '+i.name+(i.artists?' · '+i.artists[0].name:''),()=>rodar(()=>tocar(i.uri))));q$('splist').append(l)})}
 async function buscar(termo,tipo){const r=await api('/search?'+new URLSearchParams({q:termo,type:tipo,limit:5}));return r[tipo+'s'].items.filter(Boolean)}
 const playlists=async()=>(await api('/me/playlists?limit=50')).items.filter(Boolean);
-[['Conectar Spotify',conectar],['Desconectar',()=>{sair();dizer('Tokens apagados deste navegador, senhor.')}],['⏮',()=>passo('previous','POST')],['▶',()=>tocar()],['⏸',()=>passo('pause','PUT')],['⏭',()=>passo('next','POST')],['Minhas playlists',async()=>mostrar(await playlists())]].forEach(([n,f])=>q$('spbt').append(el('button',n,()=>rodar(f))));
+[['Conectar Spotify',conectar],['Desconectar',()=>{sair();dizer('Tokens apagados deste navegador, senhor.')}],['⏮',()=>passo('previous','POST')],['▶',async()=>{const p=await api('/me/player');if(p&&p.is_playing)await passo('pause','PUT');else await tocar();botao(!(p&&p.is_playing))}],['⏭',()=>passo('next','POST')],['Minhas playlists',async()=>mostrar(await playlists())]].forEach(([n,f])=>q$('spbt').append(el('button',n,()=>rodar(f))));
 q$('spid').value=get('id')||'';
 function comando(txt){
  const c=txt.trim().replace(/^j\.?a\.?r\.?v\.?i\.?s\.?[,!:]?\s*/i,'').replace(/[.!?]+$/,'').toLowerCase();let m;
