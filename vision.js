@@ -1,14 +1,14 @@
-/* N.O.VA VISION CONTROL: MediaPipe Hand Landmarker no aparelho; nenhum quadro é gravado ou enviado. */
+/* A.R.T.E.M.I.S. VISION CONTROL: MediaPipe Hand Landmarker no aparelho; nenhum quadro é gravado ou enviado. */
 (()=>{
 const g=i=>document.getElementById(i),CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODELO='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 const NOMES={palma:'Palma aberta (segure)',punho:'Mão fechada (segure)',dois:'Dois dedos (segure)'},ACOES={ativar:'Ativar interação',voltar:'Cancelar/voltar',menu:'Abrir comandos rápidos',ouvir:'Ouvir comando',musica:'Tocar/pausar música',nada:'Nada'};
 let mapa={palma:'ativar',punho:'voltar',dois:'menu'};try{Object.assign(mapa,JSON.parse(localStorage.getItem('jv_gestos'))||{})}catch(e){}
-const sec=document.createElement('section');sec.innerHTML='<h2>N.O.VA VISION CONTROL</h2><button type="button" id="vb">Ligar câmera</button><div id="vi" style="text-transform:none">Câmera desligada</div>';
+const sec=document.createElement('section');sec.innerHTML='<h2>A.R.T.E.M.I.S. VISION CONTROL</h2><button type="button" id="vb">Ligar câmera</button><div id="vi" style="text-transform:none">Câmera desligada</div>';
 Object.entries(NOMES).forEach(([k,n])=>{const l=document.createElement('label'),s=document.createElement('select');l.style.display='block';Object.entries(ACOES).forEach(([v,t])=>s.add(new Option(t,v)));s.value=mapa[k];s.onchange=()=>{mapa[k]=s.value;localStorage.setItem('jv_gestos',JSON.stringify(mapa))};l.append(n+' ',s);sec.append(l)});
 g('vy').prepend(sec);
-const cv=document.createElement('canvas');cv.width=160;cv.height=120;cv.style.cssText='position:fixed;right:8px;top:48px;z-index:30;width:104px;height:78px;border:1px solid #00e5ff;border-radius:12px;touch-action:none;display:none';
-const cur=document.createElement('div');cur.style.cssText='position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px;border:2px solid #00e5ff;border-radius:50%;box-shadow:0 0 14px #00e5ff;z-index:40;pointer-events:none;display:none;transition:scale .15s';
+const cv=document.createElement('canvas');cv.width=160;cv.height=120;cv.style.cssText='position:fixed;right:8px;top:48px;z-index:30;width:104px;height:78px;border:1px solid #00ff88;border-radius:12px;touch-action:none;display:none';
+const cur=document.createElement('div');cur.style.cssText='position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px;border:2px solid #00ff88;border-radius:50%;box-shadow:0 0 14px #00ff88;z-index:40;pointer-events:none;display:none;transition:scale .15s';
 document.body.append(cv,cur);
 // arrastar a miniatura da câmera com o dedo
 let pega=null;cv.onpointerdown=e=>{const r=cv.getBoundingClientRect();pega=[e.clientX-r.left,e.clientY-r.top];cv.setPointerCapture(e.pointerId)};
@@ -39,7 +39,7 @@ function ciclo(){
  let gesto='';
  if(p){
   const d=(a,b)=>Math.hypot(p[a].x-p[b].x,p[a].y-p[b].y),mao=d(0,9),up=[[8,6],[12,10],[16,14],[20,18]].map(([t,j])=>d(t,0)>d(j,0)*1.15),n=up.filter(Boolean).length;
-  x.strokeStyle=x.fillStyle='#00e5ff';x.beginPath();[[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20]].forEach(f=>f.forEach((i,k)=>x[k?'lineTo':'moveTo']((1-p[i].x)*160,p[i].y*120)));x.stroke();p.forEach(q=>x.fillRect((1-q.x)*160-1.5,q.y*120-1.5,3,3));
+  x.strokeStyle=x.fillStyle='#00ff88';x.beginPath();[[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20]].forEach(f=>f.forEach((i,k)=>x[k?'lineTo':'moveTo']((1-p[i].x)*160,p[i].y*120)));x.stroke();p.forEach(q=>x.fillRect((1-q.x)*160-1.5,q.y*120-1.5,3,3));
   gesto=d(4,8)<mao*.35&&n>0?'pinca':n===4?'palma':n===0?'punho':n===1&&up[0]?'apontar':n===2&&up[0]&&up[1]?'dois':'';
   if(armado)armado=Date.now();
   // cursor suavizado

@@ -1,7 +1,7 @@
-/* N.O.VA SEARCH 2.0: o site fala só com o seu backend; nenhuma chave de API aqui. */
+/* A.R.T.E.M.I.S. SEARCH 2.0: o site fala só com o seu backend; nenhuma chave de API aqui. */
 window.Busca=(()=>{
 const box=document.createElement('details');box.id='busca';box.style.cssText='width:100%;max-width:560px;margin:0 auto;text-transform:none';
-box.innerHTML=`<summary>N.O.VA Search</summary><div id="bcat"></div><input id="bq" placeholder="O que pesquisar?" maxlength="200"><button type="button" id="bb">Pesquisar</button> <button type="button" id="bv">Voz</button><label><input type="checkbox" id="bi"> Buscar em inglês/outros idiomas</label><div id="bs" aria-live="polite"></div><ul id="br"></ul><div id="bh"></div><button type="button" id="bl">Apagar histórico</button><small> Últimas 6 buscas, guardadas só neste aparelho.</small><details><summary>Configurar backend</summary><input id="bu"><input id="bc" type="password" placeholder="Código (opcional)"></details>`;
+box.innerHTML=`<summary>A.R.T.E.M.I.S. Search</summary><div id="bcat"></div><input id="bq" placeholder="O que pesquisar?" maxlength="200"><button type="button" id="bb">Pesquisar</button> <button type="button" id="bv">Voz</button><label><input type="checkbox" id="bi"> Buscar em inglês/outros idiomas</label><div id="bs" aria-live="polite"></div><ul id="br"></ul><div id="bh"></div><button type="button" id="bl">Apagar histórico</button><small> Últimas 6 buscas, guardadas só neste aparelho.</small><details><summary>Configurar backend</summary><input id="bu"><input id="bc" type="password" placeholder="Código (opcional)"></details>`;
 document.querySelector('main').insertBefore(box,document.getElementById('f'));
 const e=i=>document.getElementById(i),ls=(k,v)=>v===undefined?localStorage.getItem('jv_s_'+k)||'':localStorage.setItem('jv_s_'+k,v);
 if(!ls('url'))ls('url','https://jarvis-busca.igordavi-yt3435.workers.dev');
@@ -12,10 +12,10 @@ const OFICIAL={google:q=>'https://www.google.com/search?q='+enc(q),instagram:q=>
 const NOMES={web:'Web',noticias:'Notícias',imagens:'Imagens',videos:'Vídeos',wikipedia:'Wikipedia',google:'Google',instagram:'Instagram',tiktok:'TikTok'};
 let tipo='web',ativo=false,atualC=null,ultima='',hist=[];try{hist=JSON.parse(ls('hist'))||[]}catch(x){}
 Object.entries(NOMES).forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{tipo=k;marcar();if(e('bq').value.trim())pesquisar(e('bq').value,k)};b.dataset.k=k;e('bcat').append(b)});
-const marcar=()=>[...e('bcat').children].forEach(b=>b.style.borderColor=b.dataset.k===tipo?'#00e5ff':'');marcar();
+const marcar=()=>[...e('bcat').children].forEach(b=>b.style.borderColor=b.dataset.k===tipo?'#00ff88':'');marcar();
 function historico(){e('bh').textContent='';hist.forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>pesquisar(q,tipo);e('bh').append(b)})}
 function dizer(t,fala){$('resp').textContent=t;e('bs').textContent=t;if(fala)falar(t)}
-function cartao(x){const l=document.createElement('li');l.style.cssText='list-style:none;border-bottom:1px solid #00bfff22;padding:8px 0';
+function cartao(x){const l=document.createElement('li');l.style.cssText='list-style:none;border-bottom:1px solid #00ff8822;padding:8px 0';
  if(/^https:/.test(x.imagem)){const i=document.createElement('img');i.src=x.imagem;i.alt='';i.loading='lazy';i.style.cssText='width:96px;border-radius:8px;float:right;margin-left:8px';l.append(i)}
  const p=document.createElement('div');p.textContent=new URL(x.url).hostname+(x.data?' · '+x.data:'')+' — '+x.descricao;l.append(link(x.url,x.titulo),p);e('br').append(l)}
 async function wikipedia(q,sinal){const lg=e('bi').checked?'en':'pt';
@@ -41,7 +41,7 @@ async function pesquisar(q,t=tipo){
 e('bb').onclick=()=>pesquisar(e('bq').value);e('bq').onkeydown=k=>{if(k.key==='Enter')pesquisar(e('bq').value)};
 e('bv').onclick=()=>ouvir();e('bl').onclick=()=>{hist=[];ls('hist','[]');historico()};historico();
 function comando(txt){
- const c=txt.trim().replace(/^n\.?o\.?v\.?a\.?[,!:]?\s*/i,'').replace(/[.!?]+$/,'');
+ const c=txt.trim().replace(/^a\.?r\.?t\.?e\.?m\.?i\.?s\.?[,!:]?\s*/i,'').replace(/[.!?]+$/,'');
  if(/^(abr|acesse|anot|lembr|adicion|que horas|que dia)/i.test(c))return false;
  const t=/wikip[eé]dia/i.test(c)?'wikipedia':/instagram/i.test(c)?'instagram':/tik ?tok/i.test(c)?'tiktok':/google/i.test(c)?'google':/\b(imagens|imagem|fotos?)\b/i.test(c)?'imagens':/\bv[ií]deos?\b/i.test(c)?'videos':/not[ií]cias|aconteceu|briefing/i.test(c)?'noticias':'web';
  const pedido=/^(pesquis|procur|busc|busqu|encontr|me mostr|mostr[ea])/i.test(c);

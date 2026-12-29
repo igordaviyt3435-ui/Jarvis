@@ -1,4 +1,4 @@
-/* N.O.VA SPOTIFY INTEGRATION: Web API oficial + PKCE (sem Client Secret) */
+/* A.R.T.E.M.I.S. SPOTIFY INTEGRATION: Web API oficial + PKCE (sem Client Secret) */
 window.Spot=(()=>{
 const RED=location.origin+location.pathname,SCOPE='user-read-playback-state user-modify-playback-state playlist-read-private';
 const get=k=>localStorage.getItem('sp_'+k),set=(k,v)=>localStorage.setItem('sp_'+k,v),del=k=>localStorage.removeItem('sp_'+k);
@@ -11,7 +11,7 @@ box.innerHTML=`<style>
 #spbox [open] summary::after{content:'⌃'}
 #spimg{width:36px;height:36px;border-radius:8px}
 #spinfo{min-width:0;flex:1}#spnome,#spart{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#spart,#sppl,#spst{opacity:.6;font-size:11px}
-#spbar{display:block;width:100%;height:2px;border:0;accent-color:#4ef2ff}
+#spbar{display:block;width:100%;height:2px;border:0;accent-color:#4effac}
 #spbt{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px 0}
 #spbt button{border:0;background:none;padding:8px 14px}
 #splist{max-height:30vh;overflow:auto;text-align:center}#spid{width:100%;margin-top:6px}
@@ -47,7 +47,7 @@ async function api(path,method='GET',body,repetiu){
  const t=await r.text();try{return t?JSON.parse(t):null}catch(e){return null}}
 function sair(){window.CLIMA=null;['access','refresh','exp'].forEach(del);atual=null;q$('splist').textContent=q$('spart').textContent=q$('sppl').textContent='';q$('spnome').textContent='Spotify';q$('spimg').hidden=true;q$('spbar').value=0;status()}
 let atual=null,lido=0,nomes={},generos={};
-const CLIMAS={calmo:{cor:'#4fe0c0',vel:.15,bpm:60,amp:.05},romântico:{cor:'#ff7fb5',vel:.2,bpm:75,amp:.09},animado:{cor:'#ffb545',vel:.7,bpm:118,amp:.15},intenso:{cor:'#ff4d5e',vel:1.3,bpm:145,amp:.22},neutro:{cor:'#35c6ff',vel:.35,bpm:95,amp:.08}};
+const CLIMAS={calmo:{cor:'#4fe09c',vel:.15,bpm:60,amp:.05},romântico:{cor:'#ff7fb5',vel:.2,bpm:75,amp:.09},animado:{cor:'#ffb545',vel:.7,bpm:118,amp:.15},intenso:{cor:'#ff4d5e',vel:1.3,bpm:145,amp:.22},neutro:{cor:'#35ffa1',vel:.35,bpm:95,amp:.08}};
 const escolhas=()=>{try{return JSON.parse(get('climas'))||{}}catch(e){return{}}};
 async function clima(i){const a=i.artists&&i.artists[0];const salvo=a&&escolhas()[a.name];if(salvo)return salvo;
  if(a&&a.id&&!(a.id in generos))generos[a.id]=await api('/artists/'+a.id).then(x=>(x.genres||[]).join(' '),()=>'');
@@ -76,7 +76,7 @@ const playlists=async()=>(await api('/me/playlists?limit=50')).items.filter(Bool
 [['Conectar Spotify',conectar],['Desconectar',()=>{sair();dizer('Tokens apagados deste navegador, senhor.')}],['⏮',()=>passo('previous','POST')],['▶',async()=>{const p=await api('/me/player');if(p&&p.is_playing)await passo('pause','PUT');else await tocar();botao(!(p&&p.is_playing))}],['⏭',()=>passo('next','POST')],['Minhas playlists',async()=>mostrar(await playlists())]].forEach(([n,f])=>q$('spbt').append(el('button',n,()=>rodar(f))));
 q$('spid').value=get('id')||'be6b1654cf71426b9e48f38671ecfb02'; // Client ID é público (PKCE)
 function comando(txt){
- const c=txt.trim().replace(/^n\.?o\.?v\.?a\.?[,!:]?\s*/i,'').replace(/[.!?]+$/,'').toLowerCase();let m;
+ const c=txt.trim().replace(/^a\.?r\.?t\.?e\.?m\.?i\.?s\.?[,!:]?\s*/i,'').replace(/[.!?]+$/,'').toLowerCase();let m;
  const faz=(f,fala)=>{rodar(async()=>{await f();if(fala)dizer(fala)});$('in').value='';return true};
  if(m=c.match(/^volume (?:em |para )?(\d{1,3})\s*(?:%|por cento)?$/))return faz(()=>volume(+m[1]));
  if(m=c.match(/^(aument|diminu|abaix)\S* (?:o )?volume$/))return faz(()=>volume(0,m[1]==='aument'?10:-10));

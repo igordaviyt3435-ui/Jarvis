@@ -1,11 +1,11 @@
 {
- "name": "N.O.VA",
- "short_name": "N.O.VA",
+ "name": "A.R.T.E.M.I.S.",
+ "short_name": "A.R.T.E.M.I.S.",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
- "background_color": "#151a21",
- "theme_color": "#151a21",
+ "background_color": "#15211b",
+ "theme_color": "#15211b",
  "lang": "pt-BR",
  "icons": [
   {
