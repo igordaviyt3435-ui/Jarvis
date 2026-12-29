@@ -17,7 +17,7 @@ async function clima(cidade){
 $('gps').onclick=()=>clima();
 $('fc').onsubmit=e=>{e.preventDefault();clima($('cid').value.trim())};
 const antes=window.enviar;
-window.enviar=q=>{const c=String(q||'').toLowerCase().trim().replace(/^j\.?a\.?r\.?v\.?i\.?s\.?[,!:]?\s*/,'').replace(/[.!?]+$/,'');
+window.enviar=q=>{const c=String(q||'').toLowerCase().trim().replace(/^n\.?o\.?v\.?a\.?[,!:]?\s*/,'').replace(/[.!?]+$/,'');
  if(/^(como (está|tá|esta) o (clima|tempo)|qual (é )?(o |a )?(clima|temperatura|previsão)|previsão do tempo|vai chover|clima (em|na|no|de|hoje|agora|da minha))/.test(c)){
   const m=c.match(/(?:\bem|\bde|\bna cidade de) (?!minha\b|hoje\b|agora\b)([^,]+?)(?: hoje| agora)?$/);$('in').value='';return clima(m&&!/^(tempo|hoje)$/.test(m[1])?m[1]:'')}
  return antes(q)};

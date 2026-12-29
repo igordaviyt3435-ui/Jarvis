@@ -1,15 +1,15 @@
-/* J.A.R.V.I.S. WAKE WORD
+/* N.O.VA WAKE WORD
    Uma única instância de reconhecimento; enquanto ligado, o botão "Falar" também a usa.
    Atenção: no Chrome, a Web Speech API envia o áudio ao serviço de voz do navegador (Google). */
 window.Wake=(()=>{
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const box=document.createElement('div');box.style.cssText='text-align:center;text-transform:none;margin-bottom:8px';
-box.innerHTML='<style>#wkd{display:inline-block;width:8px;height:8px;border-radius:50%;background:#566;margin-right:6px}#wkd.on{background:#35e0c8}#wkd.cmd{background:#ffb545;animation:wk .7s infinite alternate}@keyframes wk{to{transform:scale(2)}}@media(prefers-reduced-motion:reduce){#wkd.cmd{animation:none}}</style><div><span id="wkd"></span><span id="wks">Microfone desligado</span></div><button type="button" id="wk">Ativar "Jarvis"</button> <button type="button" id="wkx">Cancelar</button><details><summary>Opções e comandos ouvidos</summary><label><input type="checkbox" id="wkr" checked> "Jarvis" só no início da frase (menos ativações falsas)</label><ul id="wkh"></ul></details>';
+box.innerHTML='<style>#wkd{display:inline-block;width:8px;height:8px;border-radius:50%;background:#566;margin-right:6px}#wkd.on{background:#35e0c8}#wkd.cmd{background:#ffb545;animation:wk .7s infinite alternate}@keyframes wk{to{transform:scale(2)}}@media(prefers-reduced-motion:reduce){#wkd.cmd{animation:none}}</style><div><span id="wkd"></span><span id="wks">Microfone desligado</span></div><button type="button" id="wk">Ativar "Nova"</button> <button type="button" id="wkx">Cancelar</button><details><summary>Opções e comandos ouvidos</summary><label><input type="checkbox" id="wkr" checked> "Nova" só no início da frase (menos ativações falsas)</label><ul id="wkh"></ul></details>';
 document.querySelector('main').insertBefore(box,document.getElementById('f'));
-const e=i=>document.getElementById(i),PALAVRA=/\b(d?j[aá]rvi[sz]?|jarves)\b[,.!?]?\s*/i;
+const e=i=>document.getElementById(i),PALAVRA=/\bn[oó]va\b[,.!?]?\s*/i;
 let ligado=false,estado='standby',rec=null,prazo=0,pausa=0,falhas=0,aviso=0,hist=[];
-const textos={standby:'STANDBY: aguardando "Jarvis"',listening:'LISTENING: escutando comando',processing:'PROCESSING: processando'};
-function tela(t){e('wks').textContent=t||(ligado?textos[estado]:'Microfone desligado');e('wkd').className=!ligado?'':estado==='listening'?'cmd':'on';e('wk').textContent=ligado?'Desativar escuta':'Ativar "Jarvis"'}
+const textos={standby:'STANDBY: aguardando "Nova"',listening:'LISTENING: escutando comando',processing:'PROCESSING: processando'};
+function tela(t){e('wks').textContent=t||(ligado?textos[estado]:'Microfone desligado');e('wkd').className=!ligado?'':estado==='listening'?'cmd':'on';e('wk').textContent=ligado?'Desativar escuta':'Ativar "Nova"'}
 function ir(n){estado=n;tela()}
 function parar(){if(rec){const r=rec;rec=null;r.onend=r.onresult=r.onerror=null;r.abort()}}
 function desligar(msg){ligado=false;parar();estado='standby';tela(msg);if($('est').textContent==='Ouvindo')mudar('espera')}
@@ -48,7 +48,7 @@ setInterval(()=>{ // único ponto que (re)inicia o reconhecedor
 e('wk').onclick=async()=>{
  if(ligado)return desligar();
  if(!SR)return tela('Este navegador não reconhece voz. Use o Chrome.');
- if(Date.now()-aviso>10000){aviso=Date.now();return tela('Com a escuta ligada, o áudio vai ao serviço de voz do navegador (Google), mesmo antes de "Jarvis". Toque de novo para aceitar.')}
+ if(Date.now()-aviso>10000){aviso=Date.now();return tela('Com a escuta ligada, o áudio vai ao serviço de voz do navegador (Google), mesmo antes de "Nova". Toque de novo para aceitar.')}
  try{(await navigator.mediaDevices.getUserMedia({audio:true})).getTracks().forEach(t=>t.stop())}catch(x){return tela('Permissão do microfone negada.')}
  ligado=true;falhas=0;pausa=0;ir('standby')};
 e('wkx').onclick=()=>{cancelar();dizer('Cancelado, senhor.')};

@@ -1,4 +1,4 @@
-/* J.A.R.V.I.S. 2.0: reorganiza os elementos já existentes (mesmos IDs e funções) em seis telas. */
+/* N.O.VA 2.0: reorganiza os elementos já existentes (mesmos IDs e funções) em seis telas. */
 (()=>{
 const g=i=>document.getElementById(i),mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e};
 document.head.append(mk('style','',`
@@ -35,7 +35,7 @@ body{background:#030914!important;background-image:linear-gradient(#00bfff0a 1px
 @media(prefers-reduced-motion:reduce){#boot{display:none}.v.on{animation:none}}`));
 
 const app=mk('div'),views=mk('div'),nav=mk('nav'),base=mk('div');app.id='j2';views.id='views';nav.id='nav';base.id='base';
-const top=mk('div','','<span>J.A.R.V.I.S.</span><span id="st2"></span>');top.id='top';
+const top=mk('div','','<span>N.O.VA</span><span id="st2"></span>');top.id='top';
 const telas=[['vc','COMMAND','◎'],['vh','CHAT','▤'],['vs','SEARCH','⌕'],['vw','WORKSPACE','▦'],['va','APPS','⬡'],['vy','SYSTEM','⚙']],V={};
 const abrir=id=>{telas.forEach(([t])=>{V[t].classList.toggle('on',t===id);g('n'+t).classList.toggle('on',t===id)});views.scrollTop=0};
 telas.forEach(([id,n,ic])=>{V[id]=mk('div','v');V[id].id=id;views.append(V[id]);const b=mk('button','',`<div style="font-size:18px">${ic}</div>${n}`);b.type='button';b.id='n'+id;b.onclick=()=>abrir(id);nav.append(b)});
@@ -55,14 +55,14 @@ app.append(top,views,base,nav);document.body.append(app);abrir('vc');
 // Tela limpa: status vai para SYSTEM; o teclado e os controles de voz ficam recolhidos
 por('vy',saude,nucleo);
 const tec=mk('button','','⌨');tec.type='button';tec.id='tec';tec.setAttribute('aria-label','Digitar');tec.onclick=()=>{if(base.classList.toggle('aberto'))g('in').focus()};g('f').append(tec);
-if(window.JarvisNative&&JarvisNative.toggleWake){const b=mk('button','pn','Ligar/desligar "Jarvis" em 2º plano');b.type='button';b.onclick=()=>JarvisNative.toggleWake();V.vy.prepend(b)}
+if(window.JarvisNative&&JarvisNative.toggleWake){const b=mk('button','pn','Ligar/desligar "Nova" em 2º plano');b.type='button';b.onclick=()=>JarvisNative.toggleWake();V.vy.prepend(b)}
 document.head.append(mk('style','',`#base{border:0;background:none}#base:not(.aberto)>div:first-child,#base:not(.aberto) #in,#base:not(.aberto) #env{display:none}
 #j2 #base:not(.aberto) #f{justify-content:center;align-items:center;background:none;border:0;gap:14px}#j2 #tec{border:0;background:none;font-size:22px;padding:6px 10px}#base.aberto{background:#030914ee}`));
 g('bb2').onclick=()=>g('brief').click();
 V.va.addEventListener('click',e=>{if(e.target.closest('#al button'))abrir('vc')});
 
 // Conversa: registra comandos e respostas
-const dizer=(t,eu)=>{const p=mk('p',eu?'eu':'');p.textContent=(eu?'Senhor: ':'JARVIS: ')+t;log.append(p);while(log.children.length>40)log.firstChild.remove()};
+const dizer=(t,eu)=>{const p=mk('p',eu?'eu':'');p.textContent=(eu?'Senhor: ':'N.O.VA: ')+t;log.append(p);while(log.children.length>40)log.firstChild.remove()};
 const original=window.enviar;window.enviar=q=>{if(q&&q.trim())dizer(q.trim(),true);return original(q)};
 let espera,ultima='';
 new MutationObserver(()=>{clearTimeout(espera);const t=g('resp').textContent;
@@ -81,5 +81,5 @@ async function painel(){if(document.hidden)return;
  try{const b=await navigator.getBattery();g('lb').textContent=Math.round(b.level*100)+'%'}catch(e){g('lb').textContent='Indisponível'}
  g('lu').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR')}
 painel();setInterval(painel,2000);
-const boot=mk('div','','<i></i><div>J.A.R.V.I.S.<br>ONLINE</div>');boot.id='boot';document.body.append(boot);setTimeout(()=>boot.remove(),2300);
+const boot=mk('div','','<i></i><div>N.O.VA<br>ONLINE</div>');boot.id='boot';document.body.append(boot);setTimeout(()=>boot.remove(),2300);
 })();

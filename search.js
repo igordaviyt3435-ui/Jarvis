@@ -1,7 +1,7 @@
-/* J.A.R.V.I.S. SEARCH ENGINE: fala só com o seu backend; nenhuma chave de API aqui. */
+/* N.O.VA SEARCH ENGINE: fala só com o seu backend; nenhuma chave de API aqui. */
 window.Busca=(()=>{
 const box=document.createElement('details');box.id='busca';box.style.cssText='width:100%;max-width:560px;margin:0 auto 8px;text-transform:none';
-box.innerHTML='<summary>J.A.R.V.I.S. Search Engine</summary><input id="bq" placeholder="O que pesquisar?" maxlength="200"><button type="button" id="bb">Pesquisar</button> <button type="button" id="bv">Voz</button><div id="bs"></div><ul id="br" style="max-height:35vh;overflow:auto"></ul><div id="bh"></div><details><summary>Configurar backend</summary><input id="bu" placeholder="https://….workers.dev"><input id="bc" type="password" placeholder="Código de acesso"></details>';
+box.innerHTML='<summary>N.O.VA Search Engine</summary><input id="bq" placeholder="O que pesquisar?" maxlength="200"><button type="button" id="bb">Pesquisar</button> <button type="button" id="bv">Voz</button><div id="bs"></div><ul id="br" style="max-height:35vh;overflow:auto"></ul><div id="bh"></div><details><summary>Configurar backend</summary><input id="bu" placeholder="https://….workers.dev"><input id="bc" type="password" placeholder="Código de acesso"></details>';
 document.querySelector('main').insertBefore(box,document.getElementById('f'));
 const e=i=>document.getElementById(i),ls=(k,v)=>v===undefined?localStorage.getItem('jv_s_'+k)||'':localStorage.setItem('jv_s_'+k,v);
 if(!ls('url'))ls('url','https://jarvis-busca.igordavi-yt3435.workers.dev'); // já vem configurado
@@ -30,7 +30,7 @@ e('bv').onclick=()=>ouvir(); // reutiliza o reconhecimento existente
 historico();
 function comando(txt){
  if(!ls('url'))return false; // sem backend, mantém o comportamento anterior
- const c=txt.trim().replace(/^j\.?a\.?r\.?v\.?i\.?s\.?[,!:]?\s*/i,'').replace(/[.!?]+$/,'');
+ const c=txt.trim().replace(/^n\.?o\.?v\.?a\.?[,!:]?\s*/i,'').replace(/[.!?]+$/,'');
  const m=c.match(/^(?:pesquis[ea]r?|procur[ea]r?|busqu?e|buscar|encontr[ea]r?)(?: na internet)?(?: sobre| por)?\s+(.+)$/i);
  const atual=/^(o que aconteceu|quais (são )?as (últimas )?notícias|notícias|previsão do tempo|cotação|preço d|compare )|\b(hoje|agora|atualmente)\b.*\b(brasil|mundo|notícia|preço|cotação)\b/i.test(c);
  const semIA=!(window.claude&&window.claude.use); // site hospedado: sem IA de conversa

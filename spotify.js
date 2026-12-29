@@ -1,4 +1,4 @@
-/* J.A.R.V.I.S. SPOTIFY INTEGRATION: Web API oficial + PKCE (sem Client Secret) */
+/* N.O.VA SPOTIFY INTEGRATION: Web API oficial + PKCE (sem Client Secret) */
 window.Spot=(()=>{
 const RED=location.origin+location.pathname,SCOPE='user-read-playback-state user-modify-playback-state playlist-read-private';
 const get=k=>localStorage.getItem('sp_'+k),set=(k,v)=>localStorage.setItem('sp_'+k,v),del=k=>localStorage.removeItem('sp_'+k);
@@ -76,7 +76,7 @@ const playlists=async()=>(await api('/me/playlists?limit=50')).items.filter(Bool
 [['Conectar Spotify',conectar],['Desconectar',()=>{sair();dizer('Tokens apagados deste navegador, senhor.')}],['⏮',()=>passo('previous','POST')],['▶',async()=>{const p=await api('/me/player');if(p&&p.is_playing)await passo('pause','PUT');else await tocar();botao(!(p&&p.is_playing))}],['⏭',()=>passo('next','POST')],['Minhas playlists',async()=>mostrar(await playlists())]].forEach(([n,f])=>q$('spbt').append(el('button',n,()=>rodar(f))));
 q$('spid').value=get('id')||'be6b1654cf71426b9e48f38671ecfb02'; // Client ID é público (PKCE)
 function comando(txt){
- const c=txt.trim().replace(/^j\.?a\.?r\.?v\.?i\.?s\.?[,!:]?\s*/i,'').replace(/[.!?]+$/,'').toLowerCase();let m;
+ const c=txt.trim().replace(/^n\.?o\.?v\.?a\.?[,!:]?\s*/i,'').replace(/[.!?]+$/,'').toLowerCase();let m;
  const faz=(f,fala)=>{rodar(async()=>{await f();if(fala)dizer(fala)});$('in').value='';return true};
  if(m=c.match(/^volume (?:em |para )?(\d{1,3})\s*(?:%|por cento)?$/))return faz(()=>volume(+m[1]));
  if(m=c.match(/^(aument|diminu|abaix)\S* (?:o )?volume$/))return faz(()=>volume(0,m[1]==='aument'?10:-10));

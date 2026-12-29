@@ -1,4 +1,4 @@
-/* J.A.R.V.I.S. VOICE 2.0: identidade própria, sobre Web Speech API ou Android TTS (via ponte). */
+/* N.O.VA VOICE 2.0: identidade própria, sobre Web Speech API ou Android TTS (via ponte). */
 (()=>{
 const S=window.speechSynthesis;if(!S)return;
 const P={voz:'',rate:.9,pitch:.85,volume:1,pausa:250,entonacao:.5};
@@ -8,7 +8,7 @@ let fila=[],tocando=false,ger=0,timer=0;
 const cancelar=S.cancel.bind(S);
 function limpar(){ger++;fila=[];tocando=false;clearTimeout(timer);$('leg').textContent='';if(estado==='fala')mudar('espera')}
 S.cancel=()=>{limpar();cancelar()}; // qualquer interrupção também esvazia a fila
-const pronuncia=t=>t.replace(/https?:\/\/\S+/g,'').replace(/J\.A\.R\.V\.I\.S\.?/gi,'Járvis').replace(/°C/g,' graus').replace(/%/g,' por cento').replace(/Mb\/s/gi,'megabits por segundo').replace(/(\d)\.(?=\d{3}\b)/g,'$1').replace(/[*#_`↗]/g,'');
+const pronuncia=t=>t.replace(/https?:\/\/\S+/g,'').replace(/N\.O\.VA\.?/gi,'Nova').replace(/°C/g,' graus').replace(/%/g,' por cento').replace(/Mb\/s/gi,'megabits por segundo').replace(/(\d)\.(?=\d{3}\b)/g,'$1').replace(/[*#_`↗]/g,'');
 function partes(t){const r=[];(pronuncia(t).match(/[^.!?;\n]+[.!?;]*/g)||[]).forEach(f=>{f=f.trim();while(f.length>180){let i=f.lastIndexOf(' ',180);if(i<1)i=180;r.push(f.slice(0,i));f=f.slice(i).trim()}if(f)r.push(f)});return r}
 const vozes=()=>S.getVoices().filter(v=>/^(pt|en[-_]GB)/i.test(v.lang)).sort((a,b)=>/^pt[-_]BR/i.test(b.lang)-/^pt[-_]BR/i.test(a.lang));
 function proxima(){
@@ -26,7 +26,7 @@ window.falar=t=>{
  if(!voz)return;const p=partes(String(t));if(!p.length)return;
  if(fila.length>20)fila=[];fila.push(...p);if(!tocando){tocando=true;bip(/^(alerta|atenção)/i.test(t));timer=setTimeout(proxima,150)}};
 const antes=window.enviar;
-window.enviar=q=>{if(/^(j\.?a\.?r\.?v\.?i\.?s\.?[,!]?\s*)?(para de falar|pare de falar|parar de falar|silêncio|calado)[.!]?$/i.test(String(q).trim())){S.cancel();$('in').value='';$('resp').textContent='Como desejar, senhor.';return}return antes(q)};
+window.enviar=q=>{if(/^(n\.?o\.?v\.?a\.?[,!]?\s*)?(para de falar|pare de falar|parar de falar|silêncio|calado)[.!]?$/i.test(String(q).trim())){S.cancel();$('in').value='';$('resp').textContent='Como desejar, senhor.';return}return antes(q)};
 
 // Controles (substituem o seletor antigo; "Testar voz" e "Voz: ligada" continuam)
 const sel=$('vs'),sec=sel.closest('section');
