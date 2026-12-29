@@ -7,9 +7,13 @@ let mapa={palma:'ativar',punho:'voltar',dois:'menu'};try{Object.assign(mapa,JSON
 const sec=document.createElement('section');sec.innerHTML='<h2>N.O.VA VISION CONTROL</h2><button type="button" id="vb">Ligar câmera</button><div id="vi" style="text-transform:none">Câmera desligada</div>';
 Object.entries(NOMES).forEach(([k,n])=>{const l=document.createElement('label'),s=document.createElement('select');l.style.display='block';Object.entries(ACOES).forEach(([v,t])=>s.add(new Option(t,v)));s.value=mapa[k];s.onchange=()=>{mapa[k]=s.value;localStorage.setItem('jv_gestos',JSON.stringify(mapa))};l.append(n+' ',s);sec.append(l)});
 g('vy').prepend(sec);
-const cv=document.createElement('canvas');cv.width=160;cv.height=120;cv.style.cssText='position:fixed;right:8px;top:48px;z-index:30;border:1px solid #00e5ff;border-radius:10px;display:none';
+const cv=document.createElement('canvas');cv.width=160;cv.height=120;cv.style.cssText='position:fixed;right:8px;top:48px;z-index:30;width:104px;height:78px;border:1px solid #00e5ff;border-radius:12px;touch-action:none;display:none';
 const cur=document.createElement('div');cur.style.cssText='position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px;border:2px solid #00e5ff;border-radius:50%;box-shadow:0 0 14px #00e5ff;z-index:40;pointer-events:none;display:none;transition:scale .15s';
-document.body.append(cv,cur);const x=cv.getContext('2d');
+document.body.append(cv,cur);
+// arrastar a miniatura da câmera com o dedo
+let pega=null;cv.onpointerdown=e=>{const r=cv.getBoundingClientRect();pega=[e.clientX-r.left,e.clientY-r.top];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!pega)return;cv.style.right='auto';cv.style.left=Math.max(0,Math.min(innerWidth-cv.offsetWidth,e.clientX-pega[0]))+'px';cv.style.top=Math.max(0,Math.min(innerHeight-cv.offsetHeight,e.clientY-pega[1]))+'px'};
+cv.onpointerup=cv.onpointercancel=()=>pega=null;const x=cv.getContext('2d');
 let det,video,fluxo,ligado=false,abrindo=false,armado=0,x0=innerWidth/2,y0=innerHeight/2,ant='',quadros=0,desde=0,feito=false,pinca=false,arrasto=null,trilha=[],espera=0;
 const info=t=>g('vi').textContent=t;
 function desligar(){ligado=false;fluxo&&fluxo.getTracks().forEach(t=>t.stop());fluxo=null;cv.style.display=cur.style.display='none';g('vb').textContent='Ligar câmera';info('Câmera desligada')}

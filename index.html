@@ -186,19 +186,22 @@ function quadro(agora){
  pulso*=Math.pow(.002,dt);nivel+=(alvo-nivel)*Math.min(1,dt*12);
  const vel=estado==='analise'?4:1;T+=calmo?dt/8:dt;
  x.setTransform(D,0,0,D,W*D/2,H*D/2);x.clearRect(-W/2,-H/2,W,H);
- const R=Math.min(W,H)*.42,mus=estado==='espera'?window.CLIMA:null,ativo=estado!=='espera'||!!mus,bat=mus?Math.pow(Math.max(0,Math.sin(agora/1000*mus.bpm/60*Math.PI)),6)*mus.amp:0,cor=mus?mus.cor:'#59c2ff',N=modo==='holo'?2200:800;
- const raio=R*(mus?.76+bat:ativo?.82+nivel*.35:.72),giro=T*(mus?mus.vel:estado==='analise'?1.4:.25);
- for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),an2=i*2.39996+giro,z=Math.sin(an2)*r,j=ativo?1+(mus?mus.amp*.6:nivel*.25)*Math.sin(i+T*(mus?mus.vel*8:9)):1;
-  x.globalAlpha=ativo?.3+.7*(z+1)/2:.14+.3*(z+1)/2;x.fillStyle=mus?cor:'#35c6ff';x.fillRect(Math.cos(an2)*r*raio*j,y*raio*j,1.7,1.7)}
- x.globalAlpha=1;const k=R*(ativo?.36:.46);
- x.shadowColor=cor;x.shadowBlur=14+bat*80;x.fillStyle='#07111c';x.beginPath();x.arc(0,0,k,0,7);x.fill();arco(k*(1+bat*.3),0,7,3,cor);x.shadowBlur=0;
- arco(k-5,0,7,1,'#ffffff55');arco(k*1.18,T*.6*vel,T*.6*vel+1.3,2,'#ffffffcc');arco(k*1.3,-T*.4*vel,-T*.4*vel+2.2,1,'#8fd8ff88');
- for(let i=0;i<40;i++){const q=i*6.283/40;x.fillStyle='#bfe6ff66';x.fillRect(Math.cos(q)*k*1.55,Math.sin(q)*k*1.55,1.5,1.5)}
- for(let i=0;i<3;i++){const r=k*(1.75+i*.22),a=T*(i%2?-.3:.2)*(i+1)*vel;arco(r,a,a+1.6+i*.5,i?1:3,'#00bfff88');arco(r,a+3.1,a+4,1,'#176bff')}
- for(let i=0;i<60;i++){const a=i*.10472+T*.04,r=k*2.32;x.fillStyle='#00e5ff66';x.fillRect(Math.cos(a)*r,Math.sin(a)*r,2,2)}
- if(estado==='ouvindo'||estado==='fala'){for(let i=0;i<3;i++){const f=(T*.7+i/3)%1;x.globalAlpha=1-f;arco(k*(1+f*1.4),0,7,2,'#00e5ff')}x.globalAlpha=1}
- if(document.body.classList.contains('erro'))arco(k*1.08,0,7,2,'#ff4d5e');
- x.fillStyle='#eaf8ff';x.font=`300 ${k*.28}px Oxanium,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('N O V A',0,0)
+ // núcleo: esfera de vidro, órbitas inclinadas e nós luminosos
+ const M=window.CLIMA,R=Math.min(W,H)*.4,ativo=estado!=='espera'||!!M,cor=M&&M.cor||'#35c6ff',vel2=estado==='analise'?2.6:ativo?1.3:.45,r0=R*(1+nivel*.14);
+ const luz=(px,py,r,c,a)=>{const h=x.createRadialGradient(px,py,0,px,py,r);h.addColorStop(0,c);h.addColorStop(1,'transparent');x.globalAlpha=a;x.fillStyle=h;x.beginPath();x.arc(px,py,r,0,7);x.fill();x.globalAlpha=1};
+ x.shadowBlur=0;x.globalCompositeOperation='lighter';
+ luz(0,0,r0*1.3,'#0b4a6e',.55);luz(0,0,r0*(.45+nivel*.3),cor,.5);luz(0,0,r0*.12,'#ffffff',.95);
+ const elipse=(rx,ry,rot,c,w)=>{x.beginPath();x.ellipse(0,0,rx,ry,rot,0,7);x.lineWidth=w;x.strokeStyle=c;x.stroke()};
+ elipse(r0,r0,0,'#7fd8ff55',1.2);elipse(r0*.62,r0*.62,0,'#35c6ff33',1);
+ [[.98,.32,.35],[.98,.36,-.55],[.93,.5,1.45],[1.12,.2,0]].forEach(([a1,b1,rot],i)=>{const g2=rot+T*vel2*.07*(i%2?-1:1);
+  elipse(r0*a1,r0*b1,g2,i<3?'#bfeaff88':cor,i<3?2.2:1);elipse(r0*a1,r0*b1*.93,g2,'#35c6ff33',.8);
+  for(let n=0;n<4;n++){const t=n*1.571+i+T*vel2*(.5+i*.12),ex=Math.cos(t)*r0*a1,ey=Math.sin(t)*r0*b1,px=ex*Math.cos(g2)-ey*Math.sin(g2),py=ex*Math.sin(g2)+ey*Math.cos(g2);luz(px,py,7+nivel*8,n===2?'#9a7bff':cor,.9);luz(px,py,2.4,'#fff',1)}});
+ const N=modo==='holo'?520:220;x.fillStyle=cor;
+ for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,rr=Math.sqrt(1-y*y),an2=i*2.39996+T*vel2*.3,z=Math.sin(an2)*rr,d=r0*(i%3?.6:.96);x.globalAlpha=.15+.5*(z+1)/2;x.fillRect(Math.cos(an2)*rr*d,y*d,1.5,1.5)}
+ x.globalAlpha=1;
+ if(estado==='ouvindo'||estado==='fala')for(let i=0;i<3;i++){const f=(T*.6+i/3)%1;x.globalAlpha=(1-f)*.6;elipse(r0*(1+f*.3),r0*(1+f*.3),0,cor,1.5)}
+ x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ if(document.body.classList.contains('erro'))elipse(r0*1.06,r0*1.06,0,'#ff4d5e',2)
 }
 new IntersectionObserver(([e])=>{visivel=e.isIntersecting;if(visivel&&!raf)raf=requestAnimationFrame(quadro);if(!visivel)fps=0}).observe(cv);
 
@@ -384,5 +387,6 @@ addEventListener('click',e=>{if(!e.target.closest('#mic,#cv,#env,#teste,#ouvir,#
 <script src="voz.js"></script>
 <script src="ui.js"></script>
 <script src="vision.js"></script>
+<script src="tema.js"></script>
 </body>
 </html>
