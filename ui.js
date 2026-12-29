@@ -52,6 +52,12 @@ por('va',sec('al'),sec('dc'));
 por('vy',sec('sis'),sec('ia'),sec('bat'),g('security'),sec('vs'),sec('modo'),sec('diag'),sec('if'),sec('mon'),g('holo'));
 const wk=g('wk')&&g('wk').parentElement;if(wk)base.append(wk);base.append(g('f'));
 app.append(top,views,base,nav);document.body.append(app);abrir('vc');
+// Tela limpa: status vai para SYSTEM; o teclado e os controles de voz ficam recolhidos
+por('vy',saude,nucleo);
+const tec=mk('button','','⌨');tec.type='button';tec.id='tec';tec.setAttribute('aria-label','Digitar');tec.onclick=()=>{if(base.classList.toggle('aberto'))g('in').focus()};g('f').append(tec);
+if(window.JarvisNative&&JarvisNative.toggleWake){const b=mk('button','pn','Ligar/desligar "Jarvis" em 2º plano');b.type='button';b.onclick=()=>JarvisNative.toggleWake();V.vy.prepend(b)}
+document.head.append(mk('style','',`#base{border:0;background:none}#base:not(.aberto)>div:first-child,#base:not(.aberto) #in,#base:not(.aberto) #env{display:none}
+#j2 #base:not(.aberto) #f{justify-content:center;align-items:center;background:none;border:0;gap:14px}#j2 #tec{border:0;background:none;font-size:22px;padding:6px 10px}#base.aberto{background:#030914ee}`));
 g('bb2').onclick=()=>g('brief').click();
 V.va.addEventListener('click',e=>{if(e.target.closest('#al button'))abrir('vc')});
 
