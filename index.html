@@ -176,32 +176,18 @@ function arco(r,a,b,w,cor){x.beginPath();x.arc(0,0,r,a,b);x.lineWidth=w;x.stroke
 function quadro(agora){
  raf=visivel?requestAnimationFrame(quadro):0;
  if(W<20||H<20)return;
- const holo=modo==='holo',alvoFps=estado==='espera'&&!window.CLIMA?(holo?30:15):(holo?60:30);
+ const holo=modo==='holo',alvoFps=window.CLIMA?30:estado==='espera'&&!window.CLIMA?(holo?30:15):(holo?60:30);
  if(agora-antes<1000/alvoFps-3)return;
  const dt=Math.min((agora-antes)/1000,.1);antes=agora;quadros++;
  if(agora-marco>=1000){fps=Math.round(quadros*1000/(agora-marco));quadros=0;marco=agora}
  let alvo=.06+.03*Math.sin(T*2);
  if(estado==='ouvindo'){if(an){an.getByteFrequencyData(buf);let soma=0;for(const v of buf)soma+=v;alvo=soma/buf.length/90+pulso}else alvo=.3+pulso+.2*Math.sin(T*9)}
  if(estado==='fala')alvo=.18+pulso+.12*Math.abs(Math.sin(T*11));
+ const M=estado==='espera'?window.CLIMA:null;if(M)alvo=.08+.75*Math.pow(Math.max(0,Math.sin(agora/1000*Math.PI*M.bpm/60)),4)*Math.min(1,.45+M.amp*4);
  pulso*=Math.pow(.002,dt);nivel+=(alvo-nivel)*Math.min(1,dt*12);
  const vel=estado==='analise'?4:1;T+=calmo?dt/8:dt;
  x.setTransform(D,0,0,D,W*D/2,H*D/2);x.clearRect(-W/2,-H/2,W,H);
- // núcleo: esfera de vidro, órbitas inclinadas e nós luminosos
- const M=window.CLIMA,R=Math.min(W,H)*.4,ativo=estado!=='espera'||!!M,cor=M&&M.cor||'#35ffa1',vel2=estado==='analise'?2.6:ativo?1.3:.45,r0=R*(1+nivel*.14);
- const luz=(px,py,r,c,a)=>{const h=x.createRadialGradient(px,py,0,px,py,r);h.addColorStop(0,c);h.addColorStop(1,'transparent');x.globalAlpha=a;x.fillStyle=h;x.beginPath();x.arc(px,py,r,0,7);x.fill();x.globalAlpha=1};
- x.shadowBlur=0;x.globalCompositeOperation='lighter';
- luz(0,0,r0*1.3,'#0b6e40',.55);luz(0,0,r0*(.45+nivel*.3),cor,.5);luz(0,0,r0*.12,'#ffffff',.95);
- const elipse=(rx,ry,rot,c,w)=>{x.beginPath();x.ellipse(0,0,rx,ry,rot,0,7);x.lineWidth=w;x.strokeStyle=c;x.stroke()};
- elipse(r0,r0,0,'#7fffc355',1.2);elipse(r0*.62,r0*.62,0,'#35ffa133',1);
- [[.98,.32,.35],[.98,.36,-.55],[.93,.5,1.45],[1.12,.2,0]].forEach(([a1,b1,rot],i)=>{const g2=rot+T*vel2*.07*(i%2?-1:1);
-  elipse(r0*a1,r0*b1,g2,i<3?'#bfffe188':cor,i<3?2.2:1);elipse(r0*a1,r0*b1*.93,g2,'#35ffa133',.8);
-  for(let n=0;n<4;n++){const t=n*1.571+i+T*vel2*(.5+i*.12),ex=Math.cos(t)*r0*a1,ey=Math.sin(t)*r0*b1,px=ex*Math.cos(g2)-ey*Math.sin(g2),py=ex*Math.sin(g2)+ey*Math.cos(g2);luz(px,py,7+nivel*8,n===2?'#7bffc1':cor,.9);luz(px,py,2.4,'#fff',1)}});
- const N=modo==='holo'?520:220;x.fillStyle=cor;
- for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,rr=Math.sqrt(1-y*y),an2=i*2.39996+T*vel2*.3,z=Math.sin(an2)*rr,d=r0*(i%3?.6:.96);x.globalAlpha=.15+.5*(z+1)/2;x.fillRect(Math.cos(an2)*rr*d,y*d,1.5,1.5)}
- x.globalAlpha=1;
- if(estado==='ouvindo'||estado==='fala')for(let i=0;i<3;i++){const f=(T*.6+i/3)%1;x.globalAlpha=(1-f)*.6;elipse(r0*(1+f*.3),r0*(1+f*.3),0,cor,1.5)}
- x.globalAlpha=1;x.globalCompositeOperation='source-over';
- if(document.body.classList.contains('erro'))elipse(r0*1.06,r0*1.06,0,'#ff4d5e',2)
+ window.desenharNucleo&&desenharNucleo(x,W,H,T,nivel,estado,window.CLIMA);
 }
 new IntersectionObserver(([e])=>{visivel=e.isIntersecting;if(visivel&&!raf)raf=requestAnimationFrame(quadro);if(!visivel)fps=0}).observe(cv);
 
@@ -390,5 +376,6 @@ addEventListener('click',e=>{if(!e.target.closest('#mic,#cv,#env,#teste,#ouvir,#
 <script src="tema.js"></script>
 <script src="artemis.js"></script>
 <script src="cerebro.js"></script>
+<script src="nucleo.js"></script>
 </body>
 </html>
