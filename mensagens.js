@@ -11,7 +11,9 @@ const pedeLista=c=>/(mensage(m|ns)|notifica(ção|ções|cao|coes))/.test(c)&&/^
 if(!tem){const t='Para ler mensagens é preciso o aplicativo Android versão 5.1. Gere o APK novo e instale.';g('ms').textContent=t;g('mp').hidden=g('mc').hidden=true;
  const a0=window.enviar;window.enviar=q=>{if(pedeLista(limpo(q))){$('in').value='';$('resp').textContent=t;return falar(t)}return a0(q)};return}
 APPS.forEach(a=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=marcados.includes(a);c.onchange=()=>{marcados=c.checked?[...marcados,a]:marcados.filter(x=>x!==a);localStorage.setItem('art_apps',JSON.stringify(marcados));N.setApps(marcados.join(','))};l.append(c,' '+a+' ');g('ma').append(l)});
-N.setApps(marcados.join(','));g('mp').onclick=()=>N.notifAccess();
+N.setApps(marcados.join(','));
+if(N.voiceMode){const s=document.createElement('select'),b=document.createElement('button');['Fora do app: não falar','Fora do app: avisar quem mandou','Fora do app: ler a mensagem'].forEach((t,i)=>s.add(new Option(t,i)));s.value=localStorage.getItem('art_falar')||'0';s.onchange=()=>{localStorage.setItem('art_falar',s.value);N.voiceMode(+s.value)};N.voiceMode(+s.value);b.type='button';b.textContent='Liberar uso de bateria em segundo plano';b.onclick=()=>N.battery();g('ma').after(s,b)}
+g('mp').onclick=()=>N.notifAccess();
 let atual=null,rascunho='',visto=+sessionStorage.getItem('art_visto')||0;
 const ler=()=>{try{return JSON.parse(N.notifs())}catch(e){return[]}};
 const dizer=t=>{$('resp').textContent=t;falar(t)};
