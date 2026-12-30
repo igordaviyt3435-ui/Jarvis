@@ -7,7 +7,6 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#15211b">
 <link rel="icon" href="icon-192.png">
-<meta name="claude:search" content="Assistente virtual em português no estilo A.R.T.E.M.I.S., com painel holográfico e núcleo de energia animado. Converse por texto ou voz, mantenha tarefas e consulte o clima.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@200;300;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -191,7 +190,7 @@ function quadro(agora){
 }
 new IntersectionObserver(([e])=>{visivel=e.isIntersecting;if(visivel&&!raf)raf=requestAnimationFrame(quadro);if(!visivel)fps=0}).observe(cv);
 
-const pronto=window.claude&&window.claude.use?window.claude.use('sample'):Promise.resolve(null);
+const pronto=Promise.resolve(null);
 pronto.then(v=>servico=v?'disponível':'indisponível',()=>servico='indisponível');
 function falar(t){
  if(voz&&!window.speechSynthesis){erro('voz: sem suporte');$('resp').append('\n\nEste navegador não oferece voz, senhor. Abra o link no Chrome.')}
@@ -315,7 +314,7 @@ async function enviar(q){
   const web=!/tarefa|anot[ea]|lembre/i.test(q)&&!!(await s.limits()).webSearch;netIni(web);
   const r=await s([{role:'user',content:sis},{role:'assistant',content:'Compreendido, senhor.'},...hist.slice(-12),{role:'user',content:q}],{cache:false,signal:ctl.signal,onText:({text})=>{parcial=text;if(!pintura)pintura=requestAnimationFrame(()=>{pintura=0;$('resp').textContent=parcial})},...(web?{webSearch:true}:{tools:[{name:'adicionar_tarefa',description:'Anota uma tarefa',inputSchema:{type:'object',properties:{tarefa:{type:'string'}},required:['tarefa']},execute:({tarefa})=>{const t=validarTexto(tarefa);if(!t||t.length>180)throw new Error('Tarefa inválida');tar.push(t);salvar();listas();return'anotada'}}]})});netFim(web,r.sources);
   cancelAnimationFrame(pintura);pintura=0;tempo=performance.now()-ini;servico='disponível';$('resp').textContent=r.text;hist.push({role:'user',content:q},{role:'assistant',content:r.text});salvar();listas();mudar('espera');falar(r.text)
- }catch(e){$('ip').hidden=true;$('ie').textContent='Consulta não concluída';cancelAnimationFrame(pintura);mudar('espera');if(!$('in').value)$('in').value=q;erro(e.code||e.message);if(!ctl.signal.aborted)servico='falha: '+(e.code||'erro');$('resp').textContent=ctl.signal.aborted?'Comando cancelado ou tempo esgotado, senhor.':e.code==='rate_limited'?'Limite de uso atingido, senhor. Aguarde um instante.':e.code==='indisponivel'||e.code==='not_granted'?'Núcleo de inteligência sem acesso ao Claude nesta visualização, senhor.':'Falha de comunicação, senhor. Tente novamente.'}
+ }catch(e){$('ip').hidden=true;$('ie').textContent='Consulta não concluída';cancelAnimationFrame(pintura);mudar('espera');if(!$('in').value)$('in').value=q;erro(e.code||e.message);if(!ctl.signal.aborted)servico='falha: '+(e.code||'erro');$('resp').textContent=ctl.signal.aborted?'Comando cancelado ou tempo esgotado, senhor.':e.code==='rate_limited'?'Limite de uso atingido, senhor. Aguarde um instante.':e.code==='indisponivel'||e.code==='not_granted'?'Núcleo de inteligência indisponível neste momento, senhor.':'Falha de comunicação, senhor. Tente novamente.'}
  clearTimeout(limite);ocupado=false;$('env').disabled=false;$('canc').hidden=true
 }
 $('canc').onclick=()=>ctl&&ctl.abort();
@@ -379,5 +378,6 @@ addEventListener('click',e=>{if(!e.target.closest('#mic,#cv,#env,#teste,#ouvir,#
 <script src="nucleo.js"></script>
 <script src="mensagens.js"></script>
 <script src="sentidos.js"></script>
+<script src="independencia.js"></script>
 </body>
 </html>

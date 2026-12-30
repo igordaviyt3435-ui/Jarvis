@@ -45,7 +45,7 @@ function comando(txt){
  if(/^(abr|acesse|anot|lembr|adicion|que horas|que dia)/i.test(c))return false;
  const t=/wikip[eé]dia/i.test(c)?'wikipedia':/instagram/i.test(c)?'instagram':/tik ?tok/i.test(c)?'tiktok':/google/i.test(c)?'google':/\b(imagens|imagem|fotos?)\b/i.test(c)?'imagens':/\bv[ií]deos?\b/i.test(c)?'videos':/not[ií]cias|aconteceu|briefing/i.test(c)?'noticias':'web';
  const pedido=/^(pesquis|procur|busc|busqu|encontr|me mostr|mostr[ea])/i.test(c);
- const semIA=!(window.claude&&window.claude.use);
+ const semIA=true;
  if(!pedido&&!semIA&&t!=='noticias')return false;
  // tira o verbo, a plataforma e as palavras de ligação para sobrar o assunto
  let q=c.replace(/^(pesquis\w*|procur\w*|busc\w*|busqu\w*|encontr\w*|me mostre|mostr\w*)\s*/i,'').replace(/\b(n[oa]|em) (google|wikip[eé]dia|instagram|tik ?tok|internet|web)\b/ig,'').replace(/^\s*(as |os )?((v[ií]deos?|imagens|imagem|fotos?)\s*(sobre|de|do|da)?\s*)/i,'').replace(/^\s*(sobre|por|o perfil( d[eoa])?)\s+/i,'').trim();

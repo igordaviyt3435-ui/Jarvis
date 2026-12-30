@@ -74,7 +74,7 @@ async function painel(){if(document.hidden)return;
  const mods=[window.Spot,window.Busca,window.Wake,window.abrirApp,window.atualizarSeguranca,window.pmVer],ok=mods.filter(Boolean).length,on=navigator.onLine,c=navigator.connection,m=performance.memory;
  g('st2').textContent=document.body.classList.contains('erro')?'● ERRO':on?'● ONLINE':'● OFFLINE';
  g('sh').textContent=ok+'/'+mods.length;g('shd').textContent='módulos carregados · '+(on?'conectado':'sem conexão');
- g('ac').textContent=g('est').textContent;g('acd').textContent='Conversa IA: '+(window.claude&&window.claude.use?'disponível':'indisponível')+' · Busca: '+(localStorage.getItem('jv_s_url')?'configurada':'não configurada')+(window.Wake&&Wake.ativo?' · escuta ligada':'');
+ g('ac').textContent=g('est').textContent;g('acd').textContent='Conversa IA: '+(navigator.onLine?'servidor próprio':'offline')+' · Busca: '+(localStorage.getItem('jv_s_url')?'configurada':'não configurada')+(window.Wake&&Wake.ativo?' · escuta ligada':'');
  g('bd').textContent=new Date().toLocaleString('pt-BR',{dateStyle:'full',timeStyle:'short'});
  g('bt').textContent=tar.length;g('bm').textContent=PM.t.length;g('bn').textContent=PM.n.length;
  g('lr').textContent=c&&c.downlink?c.downlink+' Mb/s':'Indisponível';g('lm').textContent=m?Math.round(m.usedJSHeapSize/1048576)+' MB':'Indisponível';g('lf').textContent=fps||'—';

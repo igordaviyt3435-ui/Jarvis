@@ -8,6 +8,8 @@ g('vw').append(sec);
 function salvar(){ls('art_mem',JSON.stringify(mem));g('am').textContent='';mem.forEach((t,i)=>{const l=document.createElement('li'),s=document.createElement('input'),x=document.createElement('button');s.value=t;s.onchange=()=>{mem[i]=s.value.trim();mem=mem.filter(Boolean);salvar()};x.type='button';x.textContent='Excluir';x.onclick=()=>{mem.splice(i,1);salvar()};l.append(s,x);g('am').append(l)})}
 salvar();g('aa').onclick=()=>{mem=[];conversa.length=0;salvar()};
 g('ad').onchange=async e=>{const f=e.target.files[0];if(!f)return;anexo=(await f.text()).slice(0,2500);g('ai').textContent=f.name+' anexado (primeiros '+anexo.length+' caracteres). Faça sua pergunta.'};
+// Sem internet: só a memória local; não há modelo de linguagem no aparelho
+function offline(q){const p=q.toLowerCase().match(/[a-zà-ú]{4,}/g)||[],a=mem.filter(t=>p.some(x=>t.toLowerCase().includes(x)));return 'Estou sem internet. '+(a.length?'Na memória encontrei: '+a.join('; '):'Ainda consigo informar a hora, anotar tarefas e usar os recursos do aparelho.')}
 const dizer=t=>{$('resp').textContent=t;falar(t)};
 const antes=window.enviar;
 function anotar(t){tar.push(String(t).slice(0,180));salvar_tarefas();listas();dizer('Tarefa anotada.')}
@@ -28,7 +30,7 @@ async function pensar(q){
   if(d.ferramenta==='tarefa'&&d.argumento)return anotar(d.argumento);
   if(f&&(d.argumento||d.ferramenta==='clima'||d.ferramenta==='musica'))return antes(f(d.argumento));
   dizer(d.resposta||'Não tenho uma resposta para isso.')
- }catch(e){if(c!==ctl)return;mudar('espera');document.body.classList.add('erro');dizer('Não consegui pensar nisso agora: '+(e.name==='AbortError'?'tempo esgotado':e.message))}
+ }catch(e){if(c!==ctl)return;mudar('espera');document.body.classList.add('erro');dizer(!navigator.onLine?offline(q):'Não consegui pensar nisso agora: '+(e.name==='AbortError'?'tempo esgotado':e.message))}
  finally{clearTimeout(tempo)}}
 window.enviar=q=>{const t=String(q||'').trim().replace(/^a\.?r\.?t\.?e\.?m\.?i\.?s\.?[,!:]?\s*|^ártemis[,!:]?\s*/i,'');if(!t)return;
  const m=t.match(/^(?:lembre(?:-se)?|guarde|memorize)(?: de)? que (.{3,200})$/i);
