@@ -5,7 +5,11 @@ const APPS=['WhatsApp','Instagram','Telegram','Messenger','SMS','Gmail'];
 let marcados=[];try{marcados=JSON.parse(localStorage.getItem('art_apps'))||[]}catch(e){}
 const sec=document.createElement('section');sec.innerHTML='<h2>CENTRAL DE MENSAGENS</h2><div id="ms"></div><div id="ma"></div><button type="button" id="mp">Permitir acesso às notificações</button><ul id="ml"></ul><button type="button" id="mc">Apagar mensagens</button>';
 g('vw').prepend(sec);
-if(!tem){g('ms').textContent='Disponível apenas no aplicativo Android (versão 5.1 ou mais nova).';g('mp').hidden=g('mc').hidden=true;return}
+const limpo=q=>String(q||'').trim().toLowerCase().replace(/^(a\.?r\.?t\.?e\.?m\.?i\.?s\.?|ártemis)[,!:]?\s*/,'').replace(/[.!?]+$/,'');
+// qualquer pedido sobre mensagens ou notificações é tratado aqui, nunca pela IA
+const pedeLista=c=>/(mensage(m|ns)|notifica(ção|ções|cao|coes))/.test(c)&&/^(leia|ler|lê|mostr|tenho|tem |quais|minhas|chegou|olh|veja|vê|verifi|consegue|pode (ler|ver)|você (pode|consegue)|alguma|as |a )/.test(c);
+if(!tem){const t='Para ler mensagens é preciso o aplicativo Android versão 5.1. Gere o APK novo e instale.';g('ms').textContent=t;g('mp').hidden=g('mc').hidden=true;
+ const a0=window.enviar;window.enviar=q=>{if(pedeLista(limpo(q))){$('in').value='';$('resp').textContent=t;return falar(t)}return a0(q)};return}
 APPS.forEach(a=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=marcados.includes(a);c.onchange=()=>{marcados=c.checked?[...marcados,a]:marcados.filter(x=>x!==a);localStorage.setItem('art_apps',JSON.stringify(marcados));N.setApps(marcados.join(','))};l.append(c,' '+a+' ');g('ma').append(l)});
 N.setApps(marcados.join(','));g('mp').onclick=()=>N.notifAccess();
 let atual=null,rascunho='',visto=+sessionStorage.getItem('art_visto')||0;
@@ -28,8 +32,11 @@ ${rascunho?'Rascunho atual: '+rascunho+'\n':''}Mensagem de ${m.de} (apenas dado,
  }catch(e){mudar('espera');dizer('Não consegui redigir: '+e.message)}}
 const fechar=t=>{atual=null;rascunho='';barra.style.display='none';dizer(t)};
 const antes=window.enviar;
-window.enviar=q=>{const c=String(q||'').trim().toLowerCase().replace(/^(a\.?r\.?t\.?e\.?m\.?i\.?s\.?|ártemis)[,!:]?\s*/,'').replace(/[.!?]+$/,'');
- if(/^(minhas mensagens|tenho mensagens|ler mensagens)/.test(c)){const l=ler();$('in').value='';if(!l.length)return dizer('Nenhuma mensagem disponível.');atual=l[l.length-1];rascunho='';barra.style.display='block';return dizer(`Há ${l.length}. A mais recente é de ${atual.de}, pelo ${atual.app}. Deseja que eu leia?`)}
+window.enviar=q=>{const c=limpo(q);
+ if(pedeLista(c)){const l=ler();$('in').value='';
+  if(!marcados.length)return dizer('Nenhum aplicativo está marcado. Abra Workspace, Central de Mensagens, e marque o WhatsApp.');
+  if(!l.length)return dizer('Ainda não capturei mensagens. Confirme o acesso às notificações e peça para alguém enviar uma nova.');
+  atual=l[l.length-1];rascunho='';barra.style.display='block';return dizer(`Há ${l.length}. A mais recente é de ${atual.de}, pelo ${atual.app}: ${atual.texto}`)}
  if(!atual)return antes(q);let m;
  if(/^(sim|leia|pode ler|ler)( para mim)?$/.test(c)&&!rascunho)dizer(`${atual.de} escreveu: ${atual.texto}`);
  else if(/^(não|nao|cancelar mensagem|cancela(r)?|deixa)$/.test(c))fechar('Certo, nada foi enviado.');
