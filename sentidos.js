@@ -20,7 +20,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)fechar()});
 function aparelho(cmd,arg){if(!(N&&N.device)){dizer('Isso exige o aplicativo Android versão 5.2.');return null}return N.device(cmd,arg||'')}
 const mapa=q=>{dizer('Toque para abrir o mapa.');$('resp').append(link('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q),'Abrir no mapa'))};
 const REGRAS=[
- [/^(abr[ae]|lig\w*|ativ\w*) (a |minha )?câmera$/,abrir],[/^(fech\w*|deslig\w*) (a |minha )?câmera$/,fechar],
+ [/^(abr(a|e|ir)|lig\w*|ativ\w*) (a |minha |a minha )?câmera$/,abrir],[/^(fech\w*|deslig\w*) (a |minha |a minha )?câmera$/,fechar],
  [/^tir\w* (uma )?foto/,foto],[/^aproxim\w*/,aproximar],
  [/o que (é|e) (isso|isto|esse|este)|o que estou segurando|analis\w* (esse|este|isso|a imagem|o objeto)|descrev\w* o que|leia o que está escrito|para que serve (isso|isto)|como (esse|este) .+ funciona|modelo (desse|deste)|identifique/,null],
  [/(lig\w*|acend\w*|ativ\w*) (a )?lanterna/,()=>dizer(aparelho('lanterna','1')||'')],[/(deslig\w*|apag\w*|desativ\w*) (a )?lanterna/,()=>dizer(aparelho('lanterna','0')||'')],

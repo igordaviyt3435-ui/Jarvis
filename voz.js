@@ -1,7 +1,7 @@
 /* A.R.T.E.M.I.S. VOICE 2.0: identidade própria, sobre Web Speech API ou Android TTS (via ponte). */
 (()=>{
 const S=window.speechSynthesis;if(!S)return;
-const P={voz:'',rate:.9,pitch:.85,volume:1,pausa:250,entonacao:.5};
+const P={voz:'',rate:1.15,pitch:.85,volume:1,pausa:80,entonacao:.5};
 try{Object.assign(P,JSON.parse(localStorage.getItem('jv_voz'))||{})}catch(e){}
 const salvar=()=>{try{localStorage.setItem('jv_voz',JSON.stringify(P))}catch(e){}};
 let fila=[],tocando=false,ger=0,timer=0;
@@ -24,7 +24,7 @@ function proxima(){
  S.resume();S.speak(u)}
 window.falar=t=>{
  if(!voz)return;const p=partes(String(t));if(!p.length)return;
- if(fila.length>20)fila=[];fila.push(...p);if(!tocando){tocando=true;bip(/^(alerta|atenção)/i.test(t));timer=setTimeout(proxima,150)}};
+ S.cancel();fila=p;tocando=true;bip(/^(alerta|atenção)/i.test(t));timer=setTimeout(proxima,40)};
 const antes=window.enviar;
 window.enviar=q=>{if(/^(a\.?r\.?t\.?e\.?m\.?i\.?s\.?[,!]?\s*)?(para de falar|pare de falar|parar de falar|silêncio|calado)[.!]?$/i.test(String(q).trim())){S.cancel();$('in').value='';$('resp').textContent='Como desejar, senhor.';return}return antes(q)};
 
